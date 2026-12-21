@@ -177,7 +177,7 @@ const glints = Array.from({length: 110}, () => {
 // uneven outline: pushes some directions out and pulls others in, mostly near the rim
 function lump(gx, gy) {
   const a = Math.atan2(gy, gx), d = Math.min(1, Math.hypot(gx, gy) * 1.6);
-  return 1 + d * (.15 * Math.sin(2 * a + .7) + .11 * Math.sin(3 * a + 2.1) + .09 * Math.sin(5 * a + .4) + .05 * Math.sin(11 * a + 4));
+  return 1 + d * (.07 * Math.sin(2 * a + .7) + .05 * Math.sin(3 * a + 2.1) + .045 * Math.sin(5 * a + .4) + .03 * Math.sin(11 * a + 4));
 }
 
 // speckled streaks: short broken arcs of tiny grains following the spiral
