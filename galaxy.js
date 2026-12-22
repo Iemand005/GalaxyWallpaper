@@ -26,10 +26,11 @@ const CONFIG = {
 	grainDots: 16,
 };
 
-class Galaxy {
+class Galaxy extends Graphics2D {
 	constructor() {
-		this.c = document.querySelector('canvas');
-		this.main = this.c.getContext('2d');
+		super(document.querySelector('canvas'));
+		this.c = this.canvas;
+		this.main = this.ctx;
 		this.ctx = this.main;
 		this.still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 		this.W = 0; this.H = 0; this.R = 0; this.mx = 0; this.my = 0; this.px = 0; this.py = 0;
@@ -365,7 +366,8 @@ class Galaxy {
 	}
 
 	resize() {
-		this.W = this.c.width = innerWidth; this.H = this.c.height = innerHeight;
+		Graphics2D.prototype.resize.call(this, innerWidth, innerHeight);
+		this.W = innerWidth; this.H = innerHeight;
 		this.R = Math.max(this.W, this.H) * .46;
 		this.build();
 		if (this.still) this.draw(0);
