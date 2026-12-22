@@ -100,9 +100,13 @@ class Galaxy extends Graphics2D {
 			this.stars.push(this.star(Math.abs(this.gauss()) * .24, i % 3 ? this.coreGold : this.corePeach, 2.0, .012));
 		}
 		// delicate pink/magenta star-forming regions in the middle arms
+		this.magentaStars = [];
 		for (let i = 0; i < this.C.magenta; i++) {
 			const r = .24 + Math.random() * .56;
-			this.stars.push(this.star(r, this.armMagenta, 5 + Math.random() * 9.5, .07));
+			const s = this.star(r, this.armMagenta, 5 + Math.random() * 9.5, .07);
+			s.magenta = true;
+			this.magentaStars.push(s);
+			this.stars.push(s);
 		}
 		// subtle blue glow patches along outer arms
 		for (let i = 0; i < this.C.blueGlow; i++) {
@@ -393,6 +397,7 @@ class Galaxy extends Graphics2D {
 		this.ctx.fillStyle = haze; this.ctx.fillRect(-this.R, -this.R, this.R * 2, this.R * 2); this.ctx.restore();
 		this.ctx.globalCompositeOperation = 'lighter';
 		for (const s of this.stars) {
+			if (s.magenta) continue;
 			const a = s.r, b = s.r * (s.r < .12 ? .95 : .78), w = s.r * 7;
 			const t = s.t + time * s.speed;
 			const ex = a * Math.cos(t), ey = b * Math.sin(t);
@@ -468,6 +473,8 @@ class Galaxy extends Graphics2D {
 		if (this.audioHigh < 0) this.audioHigh = 0;
 		if (this.audioHigh > 1) this.audioHigh = 1;
 
+		if (this.auraColor && typeof this.updateArmColors === 'function') this.updateArmColors();
+
 		if (!this.still) requestAnimationFrame((m) => this.draw(m));
 		if (ms && ms - this.last < 32) return; // about 30 frames a second
 		this.last = ms;
@@ -513,6 +520,25 @@ class Galaxy extends Graphics2D {
 		this.ctx.rotate(.22); this.ctx.translate(-this.W / 2, -this.H / 2);
 		this.ctx.drawImage(this.disc, 0, 0);
 		this.ctx.restore();
+		// magenta star-forming regions, drawn live so their colour can follow the music
+		{
+			this.ctx.save();
+			this.ctx.translate(cx, cy); this.ctx.rotate(-.22); this.ctx.scale(discScale, discScale * (1 + this.py * .06));
+			this.ctx.rotate(.22); this.ctx.translate(-this.W / 2, -this.H / 2);
+			this.ctx.globalCompositeOperation = 'lighter';
+			for (const s of this.magentaStars) {
+				const a = s.r, b = s.r * (s.r < .12 ? .95 : .78), w = s.r * 7;
+				const t = s.t + time * s.speed;
+				const ex = a * Math.cos(t), ey = b * Math.sin(t);
+				const gx = ex * Math.cos(w) - ey * Math.sin(w) + s.ox;
+				const gy = (ex * Math.sin(w) + ey * Math.cos(w) + s.oy) * tilt;
+				const size = s.size * u * 1.6;
+				this.ctx.globalAlpha = s.alpha;
+				const k = this.lump(gx, gy / tilt);
+				this.ctx.drawImage(s.sprite, cx + (gx * ca - gy * sa) * this.R * k - size / 2, cy + (gx * sa + gy * ca) * this.R * k - size / 2, size, size);
+			}
+			this.ctx.restore();
+		}
 		{
 			const cx = this.W / 2, cy = this.H / 2;
 			this.ctx.globalCompositeOperation = 'lighter';
