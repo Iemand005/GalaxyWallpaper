@@ -451,7 +451,7 @@ if (typeof LVMessenger !== 'undefined') {
 	});
 }
 let galaxy;
-let galaxyOs = null;
+var galaxyOs = null;
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => galaxy = new Galaxy());
 else galaxy = new Galaxy();
 
@@ -460,15 +460,18 @@ else galaxy = new Galaxy();
 try {
 	if (typeof Loader !== 'undefined' && typeof Loader.onVulpOS === 'function') {
 		Loader.onVulpOS(function (os) {
+			console.log('GalaxyWallpaper Loader.onVulpOS callback, os present:', !!os);
 			if (!os) return;
 			galaxyOs = os;
 			try {
 				if (typeof os.registerAudioVisualizer === 'function') {
 					os.registerAudioVisualizer(function (data) {
+						console.log('GalaxyWallpaper received audio data', data && data.binCount);
 						if (galaxy) galaxy.audioData = data;
 					});
 				} else if (typeof os.onAudioVisualizerData === 'function') {
 					os.onAudioVisualizerData(function (data) {
+						console.log('GalaxyWallpaper received audio data', data && data.binCount);
 						if (galaxy) galaxy.audioData = data;
 					});
 				}
