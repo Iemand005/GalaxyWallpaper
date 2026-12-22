@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["ES2020", "DOM"],
+    "checkJs": true,
+    "allowJs": true,
+    "strict": true,
+    "noImplicitThis": true,
+    "noImplicitAny": false
+  },
+  "include": [
+    "galaxy.js",
+    "WebGraphics/types.d.ts",
+    "VulpAPI/VulpAPI.d.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    ".git",
+    "docs"
+  ]
+}

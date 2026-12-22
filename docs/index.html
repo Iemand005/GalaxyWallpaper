@@ -594,6 +594,7 @@ Graphics2D.prototype.resize = function (width, height) {
 <script>
 // Tweak these numbers to change detail level and speed.
 // Master multipliers: countMultiplier scales every count; cloudMultiplier scales cloud counts on top.
+/** @type {any} */
 const CONFIG = {
 	countMultiplier: 2,
 	cloudMultiplier: 2,
@@ -621,8 +622,51 @@ const CONFIG = {
 };
 
 class Galaxy extends Graphics2D {
+	/** @type {any} */ c;
+	/** @type {any} */ main;
+	/** @type {any} */ C;
+	/** @type {any} */ stars;
+	/** @type {any} */ sky;
+	/** @type {any} */ bright;
+	/** @type {any} */ orbiters;
+	/** @type {any} */ back;
+	/** @type {any} */ disc;
+	/** @type {any} */ sparksCore;
+	/** @type {any} */ sparksMid;
+	/** @type {any} */ sparksOuter;
+	/** @type {any} */ fixed;
+	/** @type {any} */ movers;
+	/** @type {any} */ glints;
+	/** @type {any} */ sharp;
+	/** @type {any} */ farStars;
+	/** @type {any} */ nearStars;
+	/** @type {any} */ frontStars;
+	/** @type {any} */ shade;
+	/** @type {any} */ W;
+	/** @type {any} */ H;
+	/** @type {any} */ R;
+	/** @type {any} */ mx;
+	/** @type {any} */ my;
+	/** @type {any} */ px;
+	/** @type {any} */ py;
+	/** @type {any} */ last;
+	/** @type {any} */ still;
+	/** @type {any} */ coreGold;
+	/** @type {any} */ corePeach;
+	/** @type {any} */ armViolet;
+	/** @type {any} */ armMagenta;
+	/** @type {any} */ armBlue;
+	/** @type {any} */ rimBlue;
+	/** @type {any} */ dustBrown;
+	/** @type {any} */ dustDeep;
+	/** @type {any} */ starWarm;
+	/** @type {any} */ starWhite;
+	/** @type {any} */ starBlue;
+	/** @type {any} */ starRed;
+	/** @type {any} */ solid;
+	/** @type {any} */ lightBlue;
 	constructor() {
-		super(document.querySelector('canvas'));
+		super(/** @type {any} */ (document.querySelector('canvas')));
 		this.c = this.canvas;
 		this.main = this.ctx;
 		this.ctx = this.main;
@@ -632,7 +676,7 @@ class Galaxy extends Graphics2D {
 
 		// cloud-related counts get the extra cloudMultiplier on top of countMultiplier
 		const cloudKeys = new Set(['gasClouds', 'puffyClouds', 'splodges', 'splodgeDots', 'coreClouds']);
-		this.C = {};
+		/** @type {any} */ this.C = {};
 		for (const key of Object.keys(CONFIG)) {
 			if (key === 'countMultiplier' || key === 'cloudMultiplier') { this.C[key] = CONFIG[key]; continue; }
 			const mult = CONFIG.countMultiplier * (cloudKeys.has(key) ? CONFIG.cloudMultiplier : 1);
@@ -763,12 +807,12 @@ class Galaxy extends Graphics2D {
 		this.shade = document.createElement('canvas');
 		this.shade.width = this.shade.height = 256;
 		{
-			const g = this.shade.getContext('2d'), v = g.createRadialGradient(128, 128, 45, 128, 128, 181);
+			const g = /** @type {any} */ (this.shade.getContext('2d')), v = g.createRadialGradient(128, 128, 45, 128, 128, 181);
 			v.addColorStop(0, 'rgba(0,1,6,0)'); v.addColorStop(.5, 'rgba(0,1,6,.3)'); v.addColorStop(1, 'rgba(0,1,6,.7)');
 			g.fillStyle = v; g.fillRect(0, 0, 256, 256);
 		}
 
-		let resizeTimer = null;
+		/** @type {any} */ let resizeTimer = null;
 		window.addEventListener('resize', () => {
 			if (resizeTimer) clearTimeout(resizeTimer);
 			resizeTimer = setTimeout(() => this.resize(), 150);
@@ -785,7 +829,7 @@ class Galaxy extends Graphics2D {
 
 	dot(rgb) {
 		const s = document.createElement('canvas'); s.width = s.height = 32;
-		const g = s.getContext('2d'), f = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+		const g = /** @type {any} */ (s.getContext('2d')), f = g.createRadialGradient(16, 16, 0, 16, 16, 16);
 		f.addColorStop(0, `rgba(${rgb},1)`); f.addColorStop(.3, `rgba(${rgb},.4)`); f.addColorStop(1, `rgba(${rgb},0)`);
 		g.fillStyle = f; g.fillRect(0, 0, 32, 32); return s;
 	}
@@ -793,6 +837,7 @@ class Galaxy extends Graphics2D {
 	gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
 	wrap = (v, max) => ((v % max) + max) % max;
 
+	/** @returns {any} */
 	star(r, sprite, size, alpha) {
 		return {
 			r, sprite, size, alpha, t: Math.random() * Math.PI * 2,
@@ -823,7 +868,7 @@ class Galaxy extends Graphics2D {
 
 	makeSpark(rgb) {
 		const cv = document.createElement('canvas'); cv.width = cv.height = 32;
-		const g = cv.getContext('2d'), f = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+		const g = /** @type {any} */ (cv.getContext('2d')), f = g.createRadialGradient(16, 16, 0, 16, 16, 16);
 		f.addColorStop(0, 'rgba(255,252,245,.92)'); f.addColorStop(.12, `rgba(${rgb},.75)`); f.addColorStop(.38, `rgba(${rgb},.14)`); f.addColorStop(1, `rgba(${rgb},0)`);
 		g.fillStyle = f; g.fillRect(0, 0, 32, 32);
 		g.fillStyle = `rgba(${rgb},.32)`; g.fillRect(4, 15.6, 24, .8); g.fillRect(15.6, 4, .8, 24);
@@ -882,7 +927,7 @@ class Galaxy extends Graphics2D {
 		}
 	}
 
-	layer(cv) { cv.width = this.W; cv.height = this.H; this.ctx = cv.getContext('2d'); }
+	layer(cv) { cv.width = this.W; cv.height = this.H; this.ctx = /** @type {any} */ (cv.getContext('2d')); }
 
 	build() {
 		const time = 0, u = this.R / 900, cx = this.W / 2, cy = this.H / 2, tilt = .33, ca = Math.cos(-.22), sa = Math.sin(-.22);
@@ -960,11 +1005,12 @@ class Galaxy extends Graphics2D {
 	}
 
 	resize() {
-		Graphics2D.prototype.resize.call(this, innerWidth, innerHeight);
+		const dpr = Graphics2D.prototype.resize.call(this, innerWidth, innerHeight);
 		this.W = innerWidth; this.H = innerHeight;
 		this.R = Math.max(this.W, this.H) * .46;
 		this.build();
 		if (this.still) this.draw(0);
+		return dpr;
 	}
 
 	draw(ms) {
@@ -1008,7 +1054,7 @@ class Galaxy extends Graphics2D {
 	}
 }
 
-window.Galaxy = Galaxy;
+/** @type {any} */ (window).Galaxy = Galaxy;
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => new Galaxy());
 else new Galaxy();
 
