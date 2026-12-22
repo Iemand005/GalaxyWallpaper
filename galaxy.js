@@ -1,3 +1,28 @@
+// Tweak these numbers to change detail level and speed.
+const CONFIG = {
+	dust: 1900,
+	gasClouds: 2700,
+	discStars: 16000,
+	coreCluster: 1500,
+	magenta: 450,
+	blueGlow: 230,
+	puffyClouds: 1300,
+	splodges: 23,
+	splodgeDots: 70,
+	outerArms: 4500,
+	wisps: 1200,
+	skyStars: 1400,
+	brightStars: 14,
+	orbiters: 30,
+	fixedSparkles: 1300,
+	movers: 325,
+	glints: 55,
+	sharpStars: 950,
+	coreClouds: 130,
+	grainStreaks: 260,
+	grainDots: 16,
+};
+
 class Galaxy {
 	constructor() {
 		this.c = document.querySelector('canvas');
@@ -32,7 +57,7 @@ class Galaxy {
 
 		this.stars = [];
 		// soft gas clouds transitioning naturally from warm gold -> lavender -> blue
-		for (let i = 0; i < 2700; i++) {
+		for (let i = 0; i < CONFIG.gasClouds; i++) {
 			const r = .08 + Math.random() * .88;
 			const sprite = r < .32 ? this.corePeach : r < .58 ? this.armViolet : (i % 2 ? this.armBlue : this.rimBlue);
 			const fade = Math.max(.22, 1 - r * .72);
@@ -42,7 +67,7 @@ class Galaxy {
 			s.ox *= 2; s.oy *= 2; this.stars.push(s);
 		}
 		// main disc stars following the color gradient
-		for (let i = 0; i < 16000; i++) {
+		for (let i = 0; i < CONFIG.discStars; i++) {
 			if (i === 5000) this.addDust();
 			const r = Math.pow(Math.random(), 1.3);
 			const fade = Math.max(.26, 1 - r * .75);
@@ -51,28 +76,28 @@ class Galaxy {
 			this.stars.push(this.star(r, sprite, 1.1 + Math.random() ** 4 * 3.4, .062 * fade * coreDim));
 		}
 		// toned-down soft yellow-cream core cluster
-		for (let i = 0; i < 1500; i++) {
+		for (let i = 0; i < CONFIG.coreCluster; i++) {
 			this.stars.push(this.star(Math.abs(this.gauss()) * .24, i % 3 ? this.coreGold : this.corePeach, 2.0, .012));
 		}
 		// delicate pink/magenta star-forming regions in the middle arms
-		for (let i = 0; i < 450; i++) {
+		for (let i = 0; i < CONFIG.magenta; i++) {
 			const r = .24 + Math.random() * .56;
 			this.stars.push(this.star(r, this.armMagenta, 5 + Math.random() * 9.5, .07));
 		}
 		// subtle blue glow patches along outer arms
-		for (let i = 0; i < 230; i++) {
+		for (let i = 0; i < CONFIG.blueGlow; i++) {
 			this.stars.push(this.star(.42 + Math.random() * .52, this.armBlue, 36, .026));
 		}
 		// puffy clouds that break up the outer edge
-		for (let i = 0; i < 1300; i++) {
+		for (let i = 0; i < CONFIG.puffyClouds; i++) {
 			const s = this.star(.62 + Math.random() * .4, this.solid.get(i % 5 === 0 ? this.armViolet : i % 2 ? this.armBlue : this.rimBlue), 30 + Math.random() * 75, .11);
 			s.ox *= 4; s.oy *= 4; s.speed = 0; s.dust = true; this.stars.push(s);
 		}
 		// irregular splodges of cloud and star dust
-		for (let n = 0; n < 23; n++) {
+		for (let n = 0; n < CONFIG.splodges; n++) {
 			const r = .4 + Math.random() * .55, t = Math.random() * Math.PI * 2, ox = this.gauss() * .12, oy = this.gauss() * .12;
 			const colour = this.solid.get([this.armViolet, this.armBlue, this.rimBlue][n % 3]), spread = .03 + Math.random() * .07;
-			for (let i = 0; i < 70; i++) {
+			for (let i = 0; i < CONFIG.splodgeDots; i++) {
 				const cloud = i < 25;
 				const s = this.star(r, cloud ? colour : n % 2 ? this.starBlue : this.starWarm, cloud ? 16 + Math.random() * 46 : 1.2 + Math.random() * 3, cloud ? .12 : .3);
 				s.t = t; s.speed = 0; s.dust = cloud; s.ox = ox + this.gauss() * spread * 2; s.oy = oy + this.gauss() * spread; this.stars.push(s);
@@ -80,24 +105,24 @@ class Galaxy {
 		}
 		// denser outer arms with a light blue glow
 		this.lightBlue = this.dot('80,165,240');
-		for (let i = 0; i < 4500; i++) {
+		for (let i = 0; i < CONFIG.outerArms; i++) {
 			const glow = i % 10 === 0;
 			const s = this.star(.58 + Math.random() * .38, this.lightBlue,
 				glow ? 30 + Math.random() * 50 : 1.2 + Math.random() ** 4 * 4, glow ? .03 : .12 + Math.random() * .14);
 			s.t = (i % 2) * Math.PI + this.gauss() * 1.6; s.speed = 0; this.stars.push(s);
 		}
 		// cool blue wisps around the outer rim
-		for (let i = 0; i < 1200; i++) {
+		for (let i = 0; i < CONFIG.wisps; i++) {
 			const dark = i % 2 === 0;
-			const s = this.star(.78 + Math.random() * .36, dark ? this.dustDeep : this.armBlue, 20 + Math.random() * 40, dark ? .1 : .042);
+			const s = this.star(.78 + Math.random() * .36, dark ? this.dustDeep : this.armBlue, 20 + Math.random() * 40, dark ? .06 : .042);
 			s.t = (i % 4 < 2 ? 0 : Math.PI) + this.gauss() * 1.4; s.speed = 0; s.dust = dark; this.stars.push(s);
 		}
 
-		this.sky = Array.from({ length: 1400 }, () => [Math.random(), Math.random(), Math.random()]);
-		this.bright = Array.from({ length: 14 }, () => [Math.random(), Math.random(), Math.random()]);
+		this.sky = Array.from({ length: CONFIG.skyStars }, () => [Math.random(), Math.random(), Math.random()]);
+		this.bright = Array.from({ length: CONFIG.brightStars }, () => [Math.random(), Math.random(), Math.random()]);
 
 		// stars circling the galaxy in 3D
-		this.orbiters = Array.from({ length: 30 }, (_, i) => ({
+		this.orbiters = Array.from({ length: CONFIG.orbiters }, (_, i) => ({
 			r: .35 + Math.random() * .6, t: Math.random() * Math.PI * 2, h: this.gauss() * .35,
 			speed: .0025 + Math.random() * .005, size: 1.8 + Math.random() ** 2 * 2.2,
 			sprite: i % 4 === 0 ? this.starBlue : i % 5 === 0 ? this.starWarm : this.starWhite
@@ -111,16 +136,16 @@ class Galaxy {
 		this.sparksMid = ['224,162,204', '206,142,212', '242,226,238'].map((rgb) => this.makeSpark(rgb));
 		this.sparksOuter = ['162,204,255', '132,182,248', '220,236,255'].map((rgb) => this.makeSpark(rgb));
 
-		this.fixed = Array.from({ length: 1300 }, () => this.sparkle());
-		this.movers = Array.from({ length: 325 }, () => this.sparkle());
+		this.fixed = Array.from({ length: CONFIG.fixedSparkles }, () => this.sparkle());
+		this.movers = Array.from({ length: CONFIG.movers }, () => this.sparkle());
 
 		// bright sparklers scattered through the disc, a few twinkling at a time
-		this.glints = Array.from({ length: 55 }, () => {
+		this.glints = Array.from({ length: CONFIG.glints }, () => {
 			const r = .14 + Math.random() * .7, pool = r < .32 ? this.sparksCore : r < .6 ? this.sparksMid : this.sparksOuter;
 			return this.star(r, pool[Math.floor(Math.random() * pool.length)], 7 + Math.random() * 7, .95);
 		});
 
-		this.sharp = Array.from({ length: 950 }, (_, i) => ({
+		this.sharp = Array.from({ length: CONFIG.sharpStars }, (_, i) => ({
 			a: Math.random(), b: Math.random(),
 			z: Math.random() ** 1.8, r: i % 90 === 0 ? 1.45 + Math.random() * .5 : .35 + Math.random() * .45
 		}));
@@ -132,7 +157,7 @@ class Galaxy {
 		this.shade.width = this.shade.height = 256;
 		{
 			const g = this.shade.getContext('2d'), v = g.createRadialGradient(128, 128, 45, 128, 128, 181);
-			v.addColorStop(0, 'rgba(0,1,6,0)'); v.addColorStop(.5, 'rgba(0,1,6,.42)'); v.addColorStop(1, 'rgba(0,1,6,.94)');
+			v.addColorStop(0, 'rgba(0,1,6,0)'); v.addColorStop(.5, 'rgba(0,1,6,.3)'); v.addColorStop(1, 'rgba(0,1,6,.7)');
 			g.fillStyle = v; g.fillRect(0, 0, 256, 256);
 		}
 
@@ -169,9 +194,9 @@ class Galaxy {
 	}
 
 	addDust() {
-		for (let i = 0; i < 1900; i++) {
+		for (let i = 0; i < CONFIG.dust; i++) {
 			const r = .15 + Math.random() * .7;
-			const s = this.star(r, r < .5 ? this.dustBrown : this.dustDeep, 3.5 + Math.random() * 8.5, r < .5 ? .22 : .16);
+			const s = this.star(r, r < .5 ? this.dustBrown : this.dustDeep, 3.5 + Math.random() * 8.5, r < .5 ? .22 : .10);
 			s.t = (i % 2) * Math.PI + this.gauss() * 1.5; s.speed = 0; s.dust = true; this.stars.push(s);
 		}
 	}
@@ -214,11 +239,11 @@ class Galaxy {
 	grain(cx, cy, u, tilt, ca, sa) {
 		const hues = ['#4a2033', '#603045', '#141c4a', '#241440'];
 		this.ctx.globalCompositeOperation = 'source-over';
-		for (let n = 0; n < 260; n++) {
+		for (let n = 0; n < CONFIG.grainStreaks; n++) {
 			const r = .3 + Math.sqrt(Math.random()) * .58, t0 = (n % 2) * Math.PI + this.gauss() * 1.9, w = r * 7;
 			const outer = r > .64, red = !outer && (r < .42 || n % 4 < 2);
 			this.ctx.fillStyle = outer ? (n % 2 ? '#6fa8dc' : '#4f86c4') : hues[r < .42 ? n % 2 : n % 4];
-			for (let i = 0; i < 16; i++) {
+			for (let i = 0; i < CONFIG.grainDots; i++) {
 				const t = t0 + i * .018 + this.gauss() * .02, rr = r + this.gauss() * .014;
 				const ex = rr * Math.cos(t), ey = rr * .78 * Math.sin(t);
 				const gx = ex * Math.cos(w) - ey * Math.sin(w), gy = (ex * Math.sin(w) + ey * Math.cos(w)) * tilt;
@@ -312,7 +337,7 @@ class Galaxy {
 		g.addColorStop(1, 'rgba(110,92,140,0)');
 		this.ctx.fillStyle = g; this.ctx.fillRect(cx - this.R, cy - this.R, this.R * 2, this.R * 2);
 		// denser cloud in the centre, then streaks over it
-		for (let i = 0; i < 130; i++) {
+		for (let i = 0; i < CONFIG.coreClouds; i++) {
 			const size = (25 + Math.random() * 60) * u * 1.6, ox = this.gauss() * this.R * .2, oy = this.gauss() * this.R * .08;
 			this.ctx.globalAlpha = .06;
 			this.ctx.drawImage(i % 2 ? this.coreGold : this.corePeach, cx + ox * ca - oy * sa - size / 2, cy + ox * sa + oy * ca - size / 2, size, size);
