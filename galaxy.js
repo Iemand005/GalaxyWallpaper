@@ -32,7 +32,7 @@ class Galaxy {
 
 		this.stars = [];
 		// soft gas clouds transitioning naturally from warm gold -> lavender -> blue
-		for (let i = 0; i < 5400; i++) {
+		for (let i = 0; i < 2700; i++) {
 			const r = .08 + Math.random() * .88;
 			const sprite = r < .32 ? this.corePeach : r < .58 ? this.armViolet : (i % 2 ? this.armBlue : this.rimBlue);
 			const fade = Math.max(.22, 1 - r * .72);
@@ -42,7 +42,7 @@ class Galaxy {
 			s.ox *= 2; s.oy *= 2; this.stars.push(s);
 		}
 		// main disc stars following the color gradient
-		for (let i = 0; i < 32000; i++) {
+		for (let i = 0; i < 16000; i++) {
 			if (i === 5000) this.addDust();
 			const r = Math.pow(Math.random(), 1.3);
 			const fade = Math.max(.26, 1 - r * .75);
@@ -51,25 +51,25 @@ class Galaxy {
 			this.stars.push(this.star(r, sprite, 1.1 + Math.random() ** 4 * 3.4, .062 * fade * coreDim));
 		}
 		// toned-down soft yellow-cream core cluster
-		for (let i = 0; i < 3000; i++) {
+		for (let i = 0; i < 1500; i++) {
 			this.stars.push(this.star(Math.abs(this.gauss()) * .24, i % 3 ? this.coreGold : this.corePeach, 2.0, .012));
 		}
 		// delicate pink/magenta star-forming regions in the middle arms
-		for (let i = 0; i < 900; i++) {
+		for (let i = 0; i < 450; i++) {
 			const r = .24 + Math.random() * .56;
 			this.stars.push(this.star(r, this.armMagenta, 5 + Math.random() * 9.5, .07));
 		}
 		// subtle blue glow patches along outer arms
-		for (let i = 0; i < 460; i++) {
+		for (let i = 0; i < 230; i++) {
 			this.stars.push(this.star(.42 + Math.random() * .52, this.armBlue, 36, .026));
 		}
 		// puffy clouds that break up the outer edge
-		for (let i = 0; i < 2600; i++) {
+		for (let i = 0; i < 1300; i++) {
 			const s = this.star(.62 + Math.random() * .4, this.solid.get(i % 5 === 0 ? this.armViolet : i % 2 ? this.armBlue : this.rimBlue), 30 + Math.random() * 75, .11);
 			s.ox *= 4; s.oy *= 4; s.speed = 0; s.dust = true; this.stars.push(s);
 		}
 		// irregular splodges of cloud and star dust
-		for (let n = 0; n < 45; n++) {
+		for (let n = 0; n < 23; n++) {
 			const r = .4 + Math.random() * .55, t = Math.random() * Math.PI * 2, ox = this.gauss() * .12, oy = this.gauss() * .12;
 			const colour = this.solid.get([this.armViolet, this.armBlue, this.rimBlue][n % 3]), spread = .03 + Math.random() * .07;
 			for (let i = 0; i < 70; i++) {
@@ -80,24 +80,24 @@ class Galaxy {
 		}
 		// denser outer arms with a light blue glow
 		this.lightBlue = this.dot('80,165,240');
-		for (let i = 0; i < 9000; i++) {
+		for (let i = 0; i < 4500; i++) {
 			const glow = i % 10 === 0;
 			const s = this.star(.58 + Math.random() * .38, this.lightBlue,
 				glow ? 30 + Math.random() * 50 : 1.2 + Math.random() ** 4 * 4, glow ? .03 : .12 + Math.random() * .14);
 			s.t = (i % 2) * Math.PI + this.gauss() * 1.6; s.speed = 0; this.stars.push(s);
 		}
 		// cool blue wisps around the outer rim
-		for (let i = 0; i < 2400; i++) {
+		for (let i = 0; i < 1200; i++) {
 			const dark = i % 2 === 0;
 			const s = this.star(.78 + Math.random() * .36, dark ? this.dustDeep : this.armBlue, 20 + Math.random() * 40, dark ? .1 : .042);
 			s.t = (i % 4 < 2 ? 0 : Math.PI) + this.gauss() * 1.4; s.speed = 0; s.dust = dark; this.stars.push(s);
 		}
 
-		this.sky = Array.from({ length: 2800 }, () => [Math.random(), Math.random(), Math.random()]);
+		this.sky = Array.from({ length: 1400 }, () => [Math.random(), Math.random(), Math.random()]);
 		this.bright = Array.from({ length: 14 }, () => [Math.random(), Math.random(), Math.random()]);
 
 		// stars circling the galaxy in 3D
-		this.orbiters = Array.from({ length: 60 }, (_, i) => ({
+		this.orbiters = Array.from({ length: 30 }, (_, i) => ({
 			r: .35 + Math.random() * .6, t: Math.random() * Math.PI * 2, h: this.gauss() * .35,
 			speed: .0025 + Math.random() * .005, size: 1.8 + Math.random() ** 2 * 2.2,
 			sprite: i % 4 === 0 ? this.starBlue : i % 5 === 0 ? this.starWarm : this.starWhite
@@ -111,16 +111,16 @@ class Galaxy {
 		this.sparksMid = ['224,162,204', '206,142,212', '242,226,238'].map((rgb) => this.makeSpark(rgb));
 		this.sparksOuter = ['162,204,255', '132,182,248', '220,236,255'].map((rgb) => this.makeSpark(rgb));
 
-		this.fixed = Array.from({ length: 2600 }, () => this.sparkle());
-		this.movers = Array.from({ length: 650 }, () => this.sparkle());
+		this.fixed = Array.from({ length: 1300 }, () => this.sparkle());
+		this.movers = Array.from({ length: 325 }, () => this.sparkle());
 
 		// bright sparklers scattered through the disc, a few twinkling at a time
-		this.glints = Array.from({ length: 110 }, () => {
+		this.glints = Array.from({ length: 55 }, () => {
 			const r = .14 + Math.random() * .7, pool = r < .32 ? this.sparksCore : r < .6 ? this.sparksMid : this.sparksOuter;
 			return this.star(r, pool[Math.floor(Math.random() * pool.length)], 7 + Math.random() * 7, .95);
 		});
 
-		this.sharp = Array.from({ length: 1900 }, (_, i) => ({
+		this.sharp = Array.from({ length: 950 }, (_, i) => ({
 			a: Math.random(), b: Math.random(),
 			z: Math.random() ** 1.8, r: i % 90 === 0 ? 1.45 + Math.random() * .5 : .35 + Math.random() * .45
 		}));
@@ -136,7 +136,11 @@ class Galaxy {
 			g.fillStyle = v; g.fillRect(0, 0, 256, 256);
 		}
 
-		window.addEventListener('resize', () => this.resize());
+		let resizeTimer = null;
+		window.addEventListener('resize', () => {
+			if (resizeTimer) clearTimeout(resizeTimer);
+			resizeTimer = setTimeout(() => this.resize(), 150);
+		});
 		window.addEventListener('pointermove', (e) => { this.mx = e.clientX / innerWidth - .5; this.my = e.clientY / innerHeight - .5; });
 		this.c.addEventListener('click', () => {
 			if (document.fullscreenElement) document.exitFullscreen();
@@ -166,7 +170,7 @@ class Galaxy {
 	}
 
 	addDust() {
-		for (let i = 0; i < 3800; i++) {
+		for (let i = 0; i < 1900; i++) {
 			const r = .15 + Math.random() * .7;
 			const s = this.star(r, r < .5 ? this.dustBrown : this.dustDeep, 3.5 + Math.random() * 8.5, r < .5 ? .22 : .16);
 			s.t = (i % 2) * Math.PI + this.gauss() * 1.5; s.speed = 0; s.dust = true; this.stars.push(s);
@@ -215,7 +219,7 @@ class Galaxy {
 	grain(cx, cy, u, tilt, ca, sa) {
 		const hues = ['#4a2033', '#603045', '#141c4a', '#241440'];
 		this.x.globalCompositeOperation = 'source-over';
-		for (let n = 0; n < 520; n++) {
+		for (let n = 0; n < 260; n++) {
 			const r = .3 + Math.sqrt(Math.random()) * .58, t0 = (n % 2) * Math.PI + this.gauss() * 1.9, w = r * 7;
 			const outer = r > .64, red = !outer && (r < .42 || n % 4 < 2);
 			this.x.fillStyle = outer ? (n % 2 ? '#6fa8dc' : '#4f86c4') : hues[r < .42 ? n % 2 : n % 4];
@@ -313,7 +317,7 @@ class Galaxy {
 		g.addColorStop(1, 'rgba(110,92,140,0)');
 		this.x.fillStyle = g; this.x.fillRect(cx - this.R, cy - this.R, this.R * 2, this.R * 2);
 		// denser cloud in the centre, then streaks over it
-		for (let i = 0; i < 260; i++) {
+		for (let i = 0; i < 130; i++) {
 			const size = (25 + Math.random() * 60) * u * 1.6, ox = this.gauss() * this.R * .2, oy = this.gauss() * this.R * .08;
 			this.x.globalAlpha = .06;
 			this.x.drawImage(i % 2 ? this.coreGold : this.corePeach, cx + ox * ca - oy * sa - size / 2, cy + ox * sa + oy * ca - size / 2, size, size);
