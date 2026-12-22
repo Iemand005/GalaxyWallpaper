@@ -341,6 +341,9 @@ class Galaxy extends Graphics2D {
 			const b = Math.round(base[2] * (1 - mix) + aura.b * mix);
 			return r + ',' + g + ',' + b;
 		};
+		const key = (aura && mix > 0) ? (blend('178,128,176') + '|' + blend('196,98,158') + '|' + blend('146,96,156')) : 'default';
+		if (this._auraColorKey === key) return;
+		this._auraColorKey = key;
 		const repaint = (canvas, rgbStr) => {
 			if (!canvas) return;
 			const g = canvas.getContext('2d');
@@ -402,8 +405,10 @@ class Galaxy extends Graphics2D {
 		haze.addColorStop(1, 'rgba(16,32,68,0)');
 		this.ctx.fillStyle = haze; this.ctx.fillRect(-this.R, -this.R, this.R * 2, this.R * 2); this.ctx.restore();
 		this.ctx.globalCompositeOperation = 'lighter';
+		this.auraTintStars = [];
 		for (const s of this.stars) {
 			if (s.magenta) continue;
+			if (s.auraTint) { this.auraTintStars.push(s); continue; }
 			const a = s.r, b = s.r * (s.r < .12 ? .95 : .78), w = s.r * 7;
 			const t = s.t + time * s.speed;
 			const ex = a * Math.cos(t), ey = b * Math.sin(t);
@@ -526,7 +531,7 @@ class Galaxy extends Graphics2D {
 		this.ctx.rotate(.22); this.ctx.translate(-this.W / 2, -this.H / 2);
 		this.ctx.drawImage(this.disc, 0, 0);
 		this.ctx.restore();
-		// magenta star-forming regions, drawn live so their colour can follow the music
+		// magenta/violet star-forming regions and clouds, drawn live so their colour can follow the music
 		{
 			this.ctx.save();
 			this.ctx.translate(cx, cy); this.ctx.rotate(-.22); this.ctx.scale(discScale, discScale * (1 + this.py * .06));
@@ -542,6 +547,20 @@ class Galaxy extends Graphics2D {
 				this.ctx.globalAlpha = s.alpha;
 				const k = this.lump(gx, gy / tilt);
 				this.ctx.drawImage(s.sprite, cx + (gx * ca - gy * sa) * this.R * k - size / 2, cy + (gx * sa + gy * ca) * this.R * k - size / 2, size, size);
+			}
+			if (this.auraTintStars) {
+				for (const s of this.auraTintStars) {
+					const a = s.r, b = s.r * (s.r < .12 ? .95 : .78), w = s.r * 7;
+					const t = s.t + time * s.speed;
+					const ex = a * Math.cos(t), ey = b * Math.sin(t);
+					const gx = ex * Math.cos(w) - ey * Math.sin(w) + s.ox;
+					const gy = (ex * Math.sin(w) + ey * Math.cos(w) + s.oy) * tilt;
+					const size = s.size * u * 1.6;
+					this.ctx.globalCompositeOperation = s.dust ? 'source-over' : 'lighter';
+					this.ctx.globalAlpha = s.alpha;
+					const k = this.lump(gx, gy / tilt);
+					this.ctx.drawImage(s.sprite, cx + (gx * ca - gy * sa) * this.R * k - size / 2, cy + (gx * sa + gy * ca) * this.R * k - size / 2, size, size);
+				}
 			}
 			this.ctx.restore();
 		}
