@@ -1,8 +1,8 @@
 // Tweak these numbers to change detail level and speed.
 // Master multipliers: countMultiplier scales every count; cloudMultiplier scales cloud counts on top.
 const CONFIG = {
-	countMultiplier: 1,
-	cloudMultiplier: 1,
+	countMultiplier: 2,
+	cloudMultiplier: 2,
 	dust: 1900,
 	gasClouds: 2700,
 	discStars: 16000,
