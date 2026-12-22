@@ -157,10 +157,9 @@ class Galaxy {
 		f.addColorStop(0, `rgba(${rgb},1)`); f.addColorStop(.3, `rgba(${rgb},.4)`); f.addColorStop(1, `rgba(${rgb},0)`);
 		g.fillStyle = f; g.fillRect(0, 0, 32, 32); return s;
 	}
-
-	gauss() {
-		return (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
-	}
+	
+	gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+	wrap = (v, max) => ((v % max) + max) % max;
 
 	star(r, sprite, size, alpha) {
 		return {
@@ -175,10 +174,6 @@ class Galaxy {
 			const s = this.star(r, r < .5 ? this.dustBrown : this.dustDeep, 3.5 + Math.random() * 8.5, r < .5 ? .22 : .16);
 			s.t = (i % 2) * Math.PI + this.gauss() * 1.5; s.speed = 0; s.dust = true; this.stars.push(s);
 		}
-	}
-
-	wrap(v, max) {
-		return ((v % max) + max) % max;
 	}
 
 	drawOrbiters(front, time, cx, cy, u) {
