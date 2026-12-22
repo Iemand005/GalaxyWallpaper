@@ -2,7 +2,7 @@ class Galaxy {
 	constructor() {
 		this.c = document.querySelector('canvas');
 		this.main = this.c.getContext('2d');
-		this.x = this.main;
+		this.ctx = this.main;
 		this.still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 		this.W = 0; this.H = 0; this.R = 0; this.mx = 0; this.my = 0; this.px = 0; this.py = 0;
 		this.last = 0;
@@ -184,8 +184,8 @@ class Galaxy {
 			const size = o.size * Math.max(u, .8) * Math.min(f, 1.5);
 			const sx = cx + o.r * Math.cos(t) * this.R * f - this.px * this.W * .02 * f;
 			const sy = cy + (z * .3 + o.h) * this.R * f - this.py * this.H * .02 * f;
-			this.x.globalAlpha = Math.min(.62, .18 + f * .2);
-			this.x.drawImage(o.sprite, sx - size / 2, sy - size / 2, size, size);
+			this.ctx.globalAlpha = Math.min(.62, .18 + f * .2);
+			this.ctx.drawImage(o.sprite, sx - size / 2, sy - size / 2, size, size);
 		}
 	}
 
@@ -213,21 +213,21 @@ class Galaxy {
 
 	grain(cx, cy, u, tilt, ca, sa) {
 		const hues = ['#4a2033', '#603045', '#141c4a', '#241440'];
-		this.x.globalCompositeOperation = 'source-over';
+		this.ctx.globalCompositeOperation = 'source-over';
 		for (let n = 0; n < 260; n++) {
 			const r = .3 + Math.sqrt(Math.random()) * .58, t0 = (n % 2) * Math.PI + this.gauss() * 1.9, w = r * 7;
 			const outer = r > .64, red = !outer && (r < .42 || n % 4 < 2);
-			this.x.fillStyle = outer ? (n % 2 ? '#6fa8dc' : '#4f86c4') : hues[r < .42 ? n % 2 : n % 4];
+			this.ctx.fillStyle = outer ? (n % 2 ? '#6fa8dc' : '#4f86c4') : hues[r < .42 ? n % 2 : n % 4];
 			for (let i = 0; i < 16; i++) {
 				const t = t0 + i * .018 + this.gauss() * .02, rr = r + this.gauss() * .014;
 				const ex = rr * Math.cos(t), ey = rr * .78 * Math.sin(t);
 				const gx = ex * Math.cos(w) - ey * Math.sin(w), gy = (ex * Math.sin(w) + ey * Math.cos(w)) * tilt;
 				const k = this.R * this.lump(gx, gy / tilt), d = (.7 + Math.random() * 1.7) * Math.max(u, .8) * (red ? 1.5 : 1);
-				this.x.globalAlpha = (.12 + Math.random() * .22) * (red ? .65 : 1);
-				this.x.fillRect(cx + (gx * ca - gy * sa) * k, cy + (gx * sa + gy * ca) * k, d, d);
+				this.ctx.globalAlpha = (.12 + Math.random() * .22) * (red ? .65 : 1);
+				this.ctx.fillRect(cx + (gx * ca - gy * sa) * k, cy + (gx * sa + gy * ca) * k, d, d);
 			}
 		}
-		this.x.globalCompositeOperation = 'lighter';
+		this.ctx.globalCompositeOperation = 'lighter';
 	}
 
 	place(s, time, cx, cy, u, tilt, ca, sa, alpha) {
@@ -235,61 +235,61 @@ class Galaxy {
 		const ex = s.r * Math.cos(t), ey = s.r * .78 * Math.sin(t);
 		const gx = ex * Math.cos(w) - ey * Math.sin(w) + s.ox * 2, gy = (ex * Math.sin(w) + ey * Math.cos(w) + s.oy * 2) * tilt;
 		const size = s.size * Math.max(u, .8) * 1.6;
-		this.x.globalAlpha = alpha;
+		this.ctx.globalAlpha = alpha;
 		const k = this.lump(gx, gy / tilt);
-		this.x.drawImage(s.sprite, cx + (gx * ca - gy * sa) * this.R * k - size / 2, cy + (gx * sa + gy * ca) * this.R * k - size / 2, size, size);
+		this.ctx.drawImage(s.sprite, cx + (gx * ca - gy * sa) * this.R * k - size / 2, cy + (gx * sa + gy * ca) * this.R * k - size / 2, size, size);
 	}
 
 	specks(list) {
 		for (const s of list) {
 			const k = .003 + s.z * s.z * .045; // nearer stars shift further
 			const sx = this.wrap(s.a * this.W - this.px * this.W * k, this.W), sy = this.wrap(s.b * this.H - this.py * this.H * k, this.H), r = s.r * (.75 + s.z * .6);
-			if (s.r > 1.4) { this.x.globalAlpha = .35; this.x.drawImage(this.starWhite, sx - r * 5, sy - r * 5, r * 10, r * 10); }
-			this.x.globalAlpha = .5 + s.z * .45; this.x.fillStyle = '#fff';
-			this.x.fillRect(sx - r, sy - r, r * 1.8, r * 1.8);
+			if (s.r > 1.4) { this.ctx.globalAlpha = .35; this.ctx.drawImage(this.starWhite, sx - r * 5, sy - r * 5, r * 10, r * 10); }
+			this.ctx.globalAlpha = .5 + s.z * .45; this.ctx.fillStyle = '#fff';
+			this.ctx.fillRect(sx - r, sy - r, r * 1.8, r * 1.8);
 		}
 	}
 
-	layer(cv) { cv.width = this.W; cv.height = this.H; this.x = cv.getContext('2d'); }
+	layer(cv) { cv.width = this.W; cv.height = this.H; this.ctx = cv.getContext('2d'); }
 
 	build() {
 		const time = 0, u = this.R / 900, cx = this.W / 2, cy = this.H / 2, tilt = .33, ca = Math.cos(-.22), sa = Math.sin(-.22);
 		this.layer(this.back);
 		// deep natural blue space gradient
-		const bg = this.x.createRadialGradient(this.W / 2, this.H / 2, 0, this.W / 2, this.H / 2, Math.hypot(this.W, this.H) / 2);
+		const bg = this.ctx.createRadialGradient(this.W / 2, this.H / 2, 0, this.W / 2, this.H / 2, Math.hypot(this.W, this.H) / 2);
 		bg.addColorStop(0, '#23509c'); bg.addColorStop(.5, '#102a5a'); bg.addColorStop(1, '#030816');
-		this.x.fillStyle = bg; this.x.fillRect(0, 0, this.W, this.H);
+		this.ctx.fillStyle = bg; this.ctx.fillRect(0, 0, this.W, this.H);
 		// soft blue nebula wisps in the background
 		for (const [bx, by, br, al] of [[.12, .72, .38, .3], [.25, .85, .32, .25], [.82, .22, .3, .22], [.88, .55, .34, .24], [.52, .52, .55, .16], [.08, .35, .26, .18], [.68, .9, .26, .16], [.42, .12, .22, .14]]) {
-			const r = br * Math.max(this.W, this.H), sp = this.x.createRadialGradient(bx * this.W, by * this.H, 0, bx * this.W, by * this.H, r);
+			const r = br * Math.max(this.W, this.H), sp = this.ctx.createRadialGradient(bx * this.W, by * this.H, 0, bx * this.W, by * this.H, r);
 			sp.addColorStop(0, `rgba(38,98,176,${al})`); sp.addColorStop(.6, `rgba(22,64,126,${al * .45})`); sp.addColorStop(1, 'rgba(12,34,76,0)');
-			this.x.fillStyle = sp; this.x.fillRect(0, 0, this.W, this.H);
+			this.ctx.fillStyle = sp; this.ctx.fillRect(0, 0, this.W, this.H);
 		}
-		this.x.globalCompositeOperation = 'lighter';
+		this.ctx.globalCompositeOperation = 'lighter';
 		// background starfield
 		for (const [a, b, m] of this.sky) {
-			this.x.globalAlpha = .45 + m * .55;
+			this.ctx.globalAlpha = .45 + m * .55;
 			const k = .02 + m * .05;
 			const sz = .8 + m * m * 1.8 * u;
-			this.x.drawImage(m > .7 ? this.starBlue : this.starWhite, this.wrap(a * this.W - this.px * this.W * k, this.W), this.wrap(b * this.H - this.py * this.H * k, this.H), sz, sz);
+			this.ctx.drawImage(m > .7 ? this.starBlue : this.starWhite, this.wrap(a * this.W - this.px * this.W * k, this.W), this.wrap(b * this.H - this.py * this.H * k, this.H), sz, sz);
 		}
 		// wide faint halo so the galaxy fades into the sky
-		this.x.save(); this.x.translate(cx, cy); this.x.rotate(-.22); this.x.scale(1, .55); this.x.globalAlpha = 1;
-		const halo = this.x.createRadialGradient(0, 0, 0, 0, 0, this.R * 1.35);
+		this.ctx.save(); this.ctx.translate(cx, cy); this.ctx.rotate(-.22); this.ctx.scale(1, .55); this.ctx.globalAlpha = 1;
+		const halo = this.ctx.createRadialGradient(0, 0, 0, 0, 0, this.R * 1.35);
 		halo.addColorStop(0, 'rgba(120,95,165,.2)'); halo.addColorStop(.45, 'rgba(65,100,175,.17)'); halo.addColorStop(1, 'rgba(30,60,120,0)');
-		this.x.fillStyle = halo; this.x.fillRect(-this.R * 1.4, -this.R * 1.4, this.R * 2.8, this.R * 2.8); this.x.restore();
+		this.ctx.fillStyle = halo; this.ctx.fillRect(-this.R * 1.4, -this.R * 1.4, this.R * 2.8, this.R * 2.8); this.ctx.restore();
 		this.layer(this.disc);
 		// natural disc haze: softer yellow-cream core -> lavender mid -> soft blue rim
-		this.x.save(); this.x.globalCompositeOperation = 'source-over'; this.x.globalAlpha = 1;
-		this.x.translate(cx, cy); this.x.rotate(-.22); this.x.scale(1, tilt);
-		const haze = this.x.createRadialGradient(0, 0, 0, 0, 0, this.R * .68);
+		this.ctx.save(); this.ctx.globalCompositeOperation = 'source-over'; this.ctx.globalAlpha = 1;
+		this.ctx.translate(cx, cy); this.ctx.rotate(-.22); this.ctx.scale(1, tilt);
+		const haze = this.ctx.createRadialGradient(0, 0, 0, 0, 0, this.R * .68);
 		haze.addColorStop(0, 'rgba(242,208,148,.55)');
 		haze.addColorStop(.26, 'rgba(212,162,136,.34)');
 		haze.addColorStop(.52, 'rgba(148,108,156,.18)');
 		haze.addColorStop(.78, 'rgba(68,118,188,.16)');
 		haze.addColorStop(1, 'rgba(16,32,68,0)');
-		this.x.fillStyle = haze; this.x.fillRect(-this.R, -this.R, this.R * 2, this.R * 2); this.x.restore();
-		this.x.globalCompositeOperation = 'lighter';
+		this.ctx.fillStyle = haze; this.ctx.fillRect(-this.R, -this.R, this.R * 2, this.R * 2); this.ctx.restore();
+		this.ctx.globalCompositeOperation = 'lighter';
 		for (const s of this.stars) {
 			const a = s.r, b = s.r * (s.r < .12 ? .95 : .78), w = s.r * 7;
 			const t = s.t + time * s.speed;
@@ -297,34 +297,34 @@ class Galaxy {
 			const gx = ex * Math.cos(w) - ey * Math.sin(w) + s.ox;
 			const gy = (ex * Math.sin(w) + ey * Math.cos(w) + s.oy) * tilt;
 			const size = s.size * u * 1.6;
-			this.x.globalCompositeOperation = s.dust ? 'source-over' : 'lighter';
-			this.x.globalAlpha = s.alpha;
+			this.ctx.globalCompositeOperation = s.dust ? 'source-over' : 'lighter';
+			this.ctx.globalAlpha = s.alpha;
 			const k = this.lump(gx, gy / tilt);
-			this.x.drawImage(s.sprite, cx + (gx * ca - gy * sa) * this.R * k - size / 2, cy + (gx * sa + gy * ca) * this.R * k - size / 2, size, size);
+			this.ctx.drawImage(s.sprite, cx + (gx * ca - gy * sa) * this.R * k - size / 2, cy + (gx * sa + gy * ca) * this.R * k - size / 2, size, size);
 		}
 		// gentle yellow-cream galactic core glow
-		this.x.globalCompositeOperation = 'lighter';
-		this.x.globalAlpha = 1;
-		const g = this.x.createRadialGradient(cx, cy, 0, cx, cy, this.R * .3);
+		this.ctx.globalCompositeOperation = 'lighter';
+		this.ctx.globalAlpha = 1;
+		const g = this.ctx.createRadialGradient(cx, cy, 0, cx, cy, this.R * .3);
 		g.addColorStop(0, 'rgba(248,224,174,.22)');
 		g.addColorStop(.18, 'rgba(232,188,128,.11)');
 		g.addColorStop(.45, 'rgba(182,126,124,.025)');
 		g.addColorStop(1, 'rgba(110,92,140,0)');
-		this.x.fillStyle = g; this.x.fillRect(cx - this.R, cy - this.R, this.R * 2, this.R * 2);
+		this.ctx.fillStyle = g; this.ctx.fillRect(cx - this.R, cy - this.R, this.R * 2, this.R * 2);
 		// denser cloud in the centre, then streaks over it
 		for (let i = 0; i < 130; i++) {
 			const size = (25 + Math.random() * 60) * u * 1.6, ox = this.gauss() * this.R * .2, oy = this.gauss() * this.R * .08;
-			this.x.globalAlpha = .06;
-			this.x.drawImage(i % 2 ? this.coreGold : this.corePeach, cx + ox * ca - oy * sa - size / 2, cy + ox * sa + oy * ca - size / 2, size, size);
+			this.ctx.globalAlpha = .06;
+			this.ctx.drawImage(i % 2 ? this.coreGold : this.corePeach, cx + ox * ca - oy * sa - size / 2, cy + ox * sa + oy * ca - size / 2, size, size);
 		}
 		// light blue ring of glow around the outside
-		this.x.save(); this.x.translate(cx, cy); this.x.rotate(-.22); this.x.scale(1, tilt); this.x.globalAlpha = 1;
-		const ring = this.x.createRadialGradient(0, 0, this.R * .45, 0, 0, this.R * 1.05);
+		this.ctx.save(); this.ctx.translate(cx, cy); this.ctx.rotate(-.22); this.ctx.scale(1, tilt); this.ctx.globalAlpha = 1;
+		const ring = this.ctx.createRadialGradient(0, 0, this.R * .45, 0, 0, this.R * 1.05);
 		ring.addColorStop(0, 'rgba(60,145,230,0)'); ring.addColorStop(.55, 'rgba(65,155,235,.11)'); ring.addColorStop(1, 'rgba(45,125,220,0)');
-		this.x.fillStyle = ring; this.x.fillRect(-this.R * 1.1, -this.R * 1.1, this.R * 2.2, this.R * 2.2); this.x.restore();
+		this.ctx.fillStyle = ring; this.ctx.fillRect(-this.R * 1.1, -this.R * 1.1, this.R * 2.2, this.R * 2.2); this.ctx.restore();
 		this.grain(cx, cy, u, tilt, ca, sa);
 		for (const f of this.fixed) this.place(f, 0, cx, cy, u, tilt, ca, sa, f.alpha);
-		this.x = this.main;
+		this.ctx = this.main;
 	}
 
 	resize() {
@@ -341,37 +341,37 @@ class Galaxy {
 		const time = ms / 1000, u = this.R / 900;
 		this.px += (this.mx - this.px) * .12; this.py += (this.my - this.py) * .12;
 		const cx = this.W / 2 + this.px * 12, cy = this.H / 2 + this.py * 12, tilt = .33, ca = Math.cos(-.22), sa = Math.sin(-.22);
-		this.x.globalCompositeOperation = 'source-over'; this.x.globalAlpha = 1;
-		this.x.drawImage(this.back, -this.W * .03 - this.px * this.W * .015, -this.H * .03 - this.py * this.H * .015, this.W * 1.06, this.H * 1.06);
-		this.x.globalCompositeOperation = 'lighter';
+		this.ctx.globalCompositeOperation = 'source-over'; this.ctx.globalAlpha = 1;
+		this.ctx.drawImage(this.back, -this.W * .03 - this.px * this.W * .015, -this.H * .03 - this.py * this.H * .015, this.W * 1.06, this.H * 1.06);
+		this.ctx.globalCompositeOperation = 'lighter';
 		// larger twinkling stars with a soft, natural halo
 		this.bright.forEach(([a, b, m], i) => {
 			const size = (8 + m * m * 20) * Math.max(u, .6);
-			this.x.globalAlpha = .6 + .15 * Math.sin(time * (.3 + m * .5) + i);
+			this.ctx.globalAlpha = .6 + .15 * Math.sin(time * (.3 + m * .5) + i);
 			const sx = this.wrap(a * this.W - this.px * this.W * (.012 + m * .02), this.W), sy = this.wrap(b * this.H - this.py * this.H * (.012 + m * .02), this.H);
-			this.x.drawImage(i % 12 === 0 ? this.starRed : i % 3 === 0 ? this.starBlue : this.starWhite, sx - size / 2, sy - size / 2, size, size);
-			this.x.drawImage(this.starWhite, sx - size / 7, sy - size / 7, size / 3.5, size / 3.5);
+			this.ctx.drawImage(i % 12 === 0 ? this.starRed : i % 3 === 0 ? this.starBlue : this.starWhite, sx - size / 2, sy - size / 2, size, size);
+			this.ctx.drawImage(this.starWhite, sx - size / 7, sy - size / 7, size / 3.5, size / 3.5);
 		});
 		this.specks(this.farStars);
 		this.drawOrbiters(false, time, cx, cy, u);
 		this.specks(this.nearStars);
-		this.x.globalCompositeOperation = 'source-over'; this.x.globalAlpha = 1;
+		this.ctx.globalCompositeOperation = 'source-over'; this.ctx.globalAlpha = 1;
 		// a gentle shift and a very slight tip with the mouse, no spinning
-		this.x.save();
-		this.x.translate(cx, cy); this.x.rotate(-.22); this.x.scale(1, 1 + this.py * .06);
-		this.x.rotate(.22); this.x.translate(-this.W / 2, -this.H / 2);
-		this.x.drawImage(this.disc, 0, 0);
+		this.ctx.save();
+		this.ctx.translate(cx, cy); this.ctx.rotate(-.22); this.ctx.scale(1, 1 + this.py * .06);
+		this.ctx.rotate(.22); this.ctx.translate(-this.W / 2, -this.H / 2);
+		this.ctx.drawImage(this.disc, 0, 0);
 		{
 			const cx = this.W / 2, cy = this.H / 2;
-			this.x.globalCompositeOperation = 'lighter';
+			this.ctx.globalCompositeOperation = 'lighter';
 			this.movers.forEach((s, i) => this.place(s, time, cx, cy, u, tilt, ca, sa, s.alpha * (.75 + .15 * Math.sin(time * .7 + i))));
 			this.glints.forEach((s, i) => this.place(s, time, cx, cy, u, tilt, ca, sa, s.alpha * (.65 + .35 * Math.sin(time * (.8 + i % 5 * .25) + i))));
 		}
-		this.x.restore();
+		this.ctx.restore();
 		this.drawOrbiters(true, time, cx, cy, u);
 		this.specks(this.frontStars);
-		this.x.globalCompositeOperation = 'source-over'; this.x.globalAlpha = 1;
-		this.x.drawImage(this.shade, 0, 0, this.W, this.H);
+		this.ctx.globalCompositeOperation = 'source-over'; this.ctx.globalAlpha = 1;
+		this.ctx.drawImage(this.shade, 0, 0, this.W, this.H);
 	}
 }
 
