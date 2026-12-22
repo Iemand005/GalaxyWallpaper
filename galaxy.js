@@ -75,6 +75,11 @@ class Galaxy extends Graphics2D {
 			[this.rimBlue, this.dot('34,70,138')]
 		]);
 
+		this.sparkleRand = Array.from({ length: 100 }, () => Math.random());
+		this.sparkleRandIndex = 0;
+		this.sparkleRandLast = 0;
+		this.sparkleCycleMs = 2400;
+
 		this.stars = [];
 		// soft gas clouds transitioning naturally from warm gold -> lavender -> blue
 		for (let i = 0; i < this.C.gasClouds; i++) {
@@ -146,7 +151,7 @@ class Galaxy extends Graphics2D {
 		}
 
 		this.sky = Array.from({ length: this.C.skyStars }, () => [Math.random(), Math.random(), Math.random()]);
-		this.bright = Array.from({ length: this.C.brightStars }, () => [Math.random(), Math.random(), Math.random()]);
+		this.bright = Array.from({ length: this.C.brightStars }, (_, i) => ({ a: Math.random(), b: Math.random(), m: Math.random(), spark: i % this.sparkleRand.length }));
 
 		// stars circling the galaxy in 3D
 		this.orbiters = Array.from({ length: this.C.orbiters }, (_, i) => ({
@@ -175,7 +180,8 @@ class Galaxy extends Graphics2D {
 
 		this.sharp = Array.from({ length: this.C.sharpStars }, (_, i) => ({
 			a: Math.random(), b: Math.random(),
-			z: Math.random() ** 1.8, r: i % 90 === 0 ? 1.45 + Math.random() * .5 : .35 + Math.random() * .45
+			z: Math.random() ** 1.8, r: i % 90 === 0 ? 1.45 + Math.random() * .5 : .35 + Math.random() * .45,
+			spark: i % this.sparkleRand.length
 		}));
 		this.farStars = this.sharp.filter((s) => s.z < .65);
 		this.nearStars = this.sharp.filter((s) => s.z >= .65 && s.z < .9);
@@ -190,6 +196,21 @@ class Galaxy extends Graphics2D {
 		}
 
 		this.updateArmColors();
+
+		this.brightSparkBase = this.bright.map((s) => this.sparkleRand[s.spark] || 0);
+		this.sharpSparkBase = this.sharp.map((s) => this.sparkleRand[s.spark] || 0);
+
+	/** Rolls one random sparkle value per step, spread evenly over a cycle to avoid deterministic bursts. */
+	updateSparkle(ms) {
+		if (!this.sparkleRand || !this.sparkleRand.length) return;
+		if (!this.sparkleRandLast) this.sparkleRandLast = ms || 0;
+		const step = (this.sparkleCycleMs || 2400) / this.sparkleRand.length;
+		while (ms - this.sparkleRandLast >= step) {
+			this.sparkleRand[this.sparkleRandIndex] = Math.random();
+			this.sparkleRandIndex = (this.sparkleRandIndex + 1) % this.sparkleRand.length;
+			this.sparkleRandLast += step;
+		}
+	}
 
 		/** @type {any} */ let resizeTimer = null;
 		window.addEventListener('resize', () => {
@@ -491,6 +512,7 @@ class Galaxy extends Graphics2D {
 		if (!this.still) requestAnimationFrame((m) => this.draw(m));
 		if (ms && ms - this.last < 32) return; // about 30 frames a second
 		this.last = ms;
+		this.updateSparkle(ms);
 		const time = ms / 1000, u = this.R / 900;
 		this.px += (this.mx - this.px) * .12; this.py += (this.my - this.py) * .12;
 		const cx = this.W / 2 + this.px * 12, cy = this.H / 2 + this.py * 12, tilt = .33, ca = Math.cos(-.22), sa = Math.sin(-.22);
@@ -512,12 +534,15 @@ class Galaxy extends Graphics2D {
 			this.ctx.restore();
 		}
 		// larger twinkling stars with a soft, natural halo
-				this.bright.forEach(([a, b, m], i) => {
+		this.bright.forEach((s, i) => {
+			const a = s.a, b = s.b, m = s.m;
+			const r = this.sparkleRand[s.spark] || 0;
 			const dice = (Math.sin(a * 12345.67 + b * 8910.11 + m * 42) + 1) / 2;
 			const starLit = Math.max(0, Math.min(1, (this.audioBass * 2.0) - dice * 0.6));
-			const sizeBoost = 1 + starLit * 1.2;
+			const twinkle = .5 + .5 * Math.sin(time * (.22 + r * .85) + r * Math.PI * 2);
+			const sizeBoost = 1 + starLit * 1.2 + twinkle * 0.18;
 			const size = (8 + m * m * 20) * Math.max(u, .6) * sizeBoost;
-			this.ctx.globalAlpha = Math.min(1, .6 + .15 * Math.sin(time * (.3 + m * .5) + i) + starLit * 0.8);
+			this.ctx.globalAlpha = Math.min(1, .5 + .22 * twinkle + starLit * 0.8);
 			const sx = this.wrap(a * this.W - this.px * this.W * (.012 + m * .02), this.W), sy = this.wrap(b * this.H - this.py * this.H * (.012 + m * .02), this.H);
 			this.ctx.drawImage(i % 12 === 0 ? this.starRed : i % 3 === 0 ? this.starBlue : this.starWhite, sx - size / 2, sy - size / 2, size, size);
 			this.ctx.drawImage(this.starWhite, sx - size / 7, sy - size / 7, size / 3.5, size / 3.5);
