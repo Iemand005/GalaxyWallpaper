@@ -621,7 +621,7 @@ class Galaxy extends Graphics2D {
 const wallpaperAPI = {
 	_listeners: {},
 	on(type, cb) { (this._listeners[type] = this._listeners[type] || []).push(cb); },
-	_emit(type, payload) { (this._listeners[type] || []).forEach((cb) => cb(payload)); }
+	_emit(type, payload) { (this._listeners[type] || []).forEach((cb) => { try { cb(payload); } catch (ex) { console.error('Galaxy wallpaper event listener failed:', ex); } }); }
 };
 if (typeof LVMessenger !== 'undefined') {
 	LVMessenger.receive((type, data) => {
@@ -630,8 +630,16 @@ if (typeof LVMessenger !== 'undefined') {
 }
 let galaxy;
 var galaxyOs = null;
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { galaxy = new Galaxy(); if (typeof window !== 'undefined') window.galaxy = galaxy; });
-else { galaxy = new Galaxy(); if (typeof window !== 'undefined') window.galaxy = galaxy; }
+function startGalaxy() {
+	try {
+		galaxy = new Galaxy();
+		if (typeof window !== 'undefined') window.galaxy = galaxy;
+	} catch (ex) {
+		console.error('Galaxy wallpaper failed to start:', ex);
+	}
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startGalaxy);
+else startGalaxy();
 
 // Best-effort OS integration: only available when this wallpaper runs inside VulpOS.
 // Outside of that context these calls simply fail and the wallpaper keeps working.
@@ -643,17 +651,23 @@ try {
 			try {
 				if (typeof os.registerAudioVisualizer === 'function') {
 					os.registerAudioVisualizer(function (data) {
-						if (galaxy) { galaxy.audioData = data; if (data && data.color) { galaxy.auraColor = data.color; galaxy.updateArmColors(); } }
+						try {
+							if (galaxy) { galaxy.audioData = data; if (data && data.color) { galaxy.auraColor = data.color; galaxy.updateArmColors(); } }
+						} catch (ex) { console.error('Galaxy wallpaper audio visualizer failed:', ex); }
 					});
 				} else if (typeof os.onAudioVisualizerData === 'function') {
 					os.onAudioVisualizerData(function (data) {
-						if (galaxy) { galaxy.audioData = data; if (data && data.color) { galaxy.auraColor = data.color; galaxy.updateArmColors(); } }
+						try {
+							if (galaxy) { galaxy.audioData = data; if (data && data.color) { galaxy.auraColor = data.color; galaxy.updateArmColors(); } }
+						} catch (ex) { console.error('Galaxy wallpaper audio visualizer failed:', ex); }
 					});
 				}
 			} catch (ex) {
+				console.error('Galaxy wallpaper OS integration failed:', ex);
 			}
 		});
 	}
 } catch (ex) {
+	console.error('Galaxy wallpaper OS integration failed:', ex);
 }
 // galaxy
