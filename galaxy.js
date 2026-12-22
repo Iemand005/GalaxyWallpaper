@@ -157,6 +157,7 @@ class Galaxy extends Graphics2D {
 
 		this.back = document.createElement('canvas');
 		this.disc = document.createElement('canvas');
+		this.core = document.createElement('canvas');
 
 		// crisp natural starlight sparkles matched to the galaxy's color zones
 		this.sparksCore = ['248,220,162', '240,204,142', '236,194,148'].map((rgb) => this.makeSpark(rgb));
@@ -419,7 +420,16 @@ class Galaxy extends Graphics2D {
 			const k = this.lump(gx, gy / tilt);
 			this.ctx.drawImage(s.sprite, cx + (gx * ca - gy * sa) * this.R * k - size / 2, cy + (gx * sa + gy * ca) * this.R * k - size / 2, size, size);
 		}
-		// gentle yellow-cream galactic core glow
+		// light blue ring of glow around the outside
+		this.ctx.save(); this.ctx.translate(cx, cy); this.ctx.rotate(-.22); this.ctx.scale(1, tilt); this.ctx.globalAlpha = 1;
+		const ring = this.ctx.createRadialGradient(0, 0, this.R * .45, 0, 0, this.R * 1.05);
+		ring.addColorStop(0, 'rgba(60,145,230,0)'); ring.addColorStop(.55, 'rgba(65,155,235,.11)'); ring.addColorStop(1, 'rgba(45,125,220,0)');
+		this.ctx.fillStyle = ring; this.ctx.fillRect(-this.R * 1.1, -this.R * 1.1, this.R * 2.2, this.R * 2.2); this.ctx.restore();
+		this.grain(cx, cy, u, tilt, ca, sa);
+		for (const f of this.fixed) this.place(f, 0, cx, cy, u, tilt, ca, sa, f.alpha);
+
+		// warm core drawn on its own layer so live tinted clouds can pass behind it
+		this.layer(this.core);
 		this.ctx.globalCompositeOperation = 'lighter';
 		this.ctx.globalAlpha = 1;
 		const g = this.ctx.createRadialGradient(cx, cy, 0, cx, cy, this.R * .3);
@@ -434,13 +444,6 @@ class Galaxy extends Graphics2D {
 			this.ctx.globalAlpha = .06;
 			this.ctx.drawImage(i % 2 ? this.coreGold : this.corePeach, cx + ox * ca - oy * sa - size / 2, cy + ox * sa + oy * ca - size / 2, size, size);
 		}
-		// light blue ring of glow around the outside
-		this.ctx.save(); this.ctx.translate(cx, cy); this.ctx.rotate(-.22); this.ctx.scale(1, tilt); this.ctx.globalAlpha = 1;
-		const ring = this.ctx.createRadialGradient(0, 0, this.R * .45, 0, 0, this.R * 1.05);
-		ring.addColorStop(0, 'rgba(60,145,230,0)'); ring.addColorStop(.55, 'rgba(65,155,235,.11)'); ring.addColorStop(1, 'rgba(45,125,220,0)');
-		this.ctx.fillStyle = ring; this.ctx.fillRect(-this.R * 1.1, -this.R * 1.1, this.R * 2.2, this.R * 2.2); this.ctx.restore();
-		this.grain(cx, cy, u, tilt, ca, sa);
-		for (const f of this.fixed) this.place(f, 0, cx, cy, u, tilt, ca, sa, f.alpha);
 		this.ctx = this.main;
 	}
 
@@ -563,6 +566,14 @@ class Galaxy extends Graphics2D {
 			}
 			this.ctx.restore();
 		}
+		// keep the warm core in front of the live tinted ring
+		this.ctx.save();
+		this.ctx.translate(cx, cy); this.ctx.rotate(-.22); this.ctx.scale(discScale, discScale * (1 + this.py * .06));
+		this.ctx.rotate(.22); this.ctx.translate(-this.W / 2, -this.H / 2);
+		this.ctx.globalCompositeOperation = 'lighter';
+		this.ctx.globalAlpha = 1;
+		this.ctx.drawImage(this.core, 0, 0);
+		this.ctx.restore();
 		{
 			const cx = this.W / 2, cy = this.H / 2;
 			this.ctx.globalCompositeOperation = 'lighter';
