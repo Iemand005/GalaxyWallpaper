@@ -181,6 +181,9 @@ class Galaxy extends Graphics2D {
 			resizeTimer = setTimeout(() => this.resize(), 150);
 		});
 		window.addEventListener('pointermove', (e) => { this.mx = e.clientX / innerWidth - .5; this.my = e.clientY / innerHeight - .5; });
+		if (typeof wallpaperAPI !== 'undefined') {
+			wallpaperAPI.on('mousemove', (p) => { this.mx = p.x / innerWidth - .5; this.my = p.y / innerHeight - .5; });
+		}
 
 		this.resize();
 		if (!this.still) requestAnimationFrame((m) => this.draw(m));
@@ -413,6 +416,16 @@ class Galaxy extends Graphics2D {
 	}
 }
 
+const wallpaperAPI = {
+	_listeners: {},
+	on(type, cb) { (this._listeners[type] = this._listeners[type] || []).push(cb); },
+	_emit(type, payload) { (this._listeners[type] || []).forEach((cb) => cb(payload)); }
+};
+if (typeof LVMessenger !== 'undefined') {
+	LVMessenger.receive((type, data) => {
+		if (type === 'wallpaper-event' && data && data.event) wallpaperAPI._emit(data.event, data.payload);
+	});
+}
 let galaxy;
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => galaxy = new Galaxy());
 else galaxy = new Galaxy();
