@@ -44,7 +44,7 @@ class Galaxy extends Graphics2D {
 		this._hiddenByDesktop = !!this._embedded;
 		this._awaitingVisibility = !!this._embedded;
 		this._offscreen = false;
-				this.audioData = null;
+		this.audioData = null;
 		this.auraColor = null;
 		this.armColorMix = 0.45;
 		this.audioSmooth = 0;
@@ -576,7 +576,7 @@ class Galaxy extends Graphics2D {
 			for (var hi = highStart; hi < bins.length; hi++) hsum += bins[hi];
 			highTarget = Math.min(1, ((hsum / highCount) / 255) * 3.5);
 		}
-				this.audioSmooth += (audioTarget - this.audioSmooth) * 0.18;
+		this.audioSmooth += (audioTarget - this.audioSmooth) * 0.18;
 		this.audioBass += (bassTarget - this.audioBass) * 0.22;
 		this.audioHigh += (highTarget - this.audioHigh) * 0.24;
 		if (this.audioSmooth < 0) this.audioSmooth = 0;
