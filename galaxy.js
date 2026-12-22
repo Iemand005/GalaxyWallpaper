@@ -1,7 +1,7 @@
 // Tweak these numbers to change detail level and speed.
 // Master multipliers: countMultiplier scales every count; cloudMultiplier scales cloud counts on top.
 /** @type {any} */
-const CONFIG = {
+const GALAXY_CONFIG = {
 	countMultiplier: 1.1,
 	cloudMultiplier: 1.2,
 	dust: 1900,
@@ -40,10 +40,10 @@ class Galaxy extends Graphics2D {
 		// cloud-related counts get the extra cloudMultiplier on top of countMultiplier
 		const cloudKeys = new Set(['gasClouds', 'puffyClouds', 'splodges', 'splodgeDots', 'coreClouds']);
 		/** @type {any} */ this.C = {};
-		for (const key of Object.keys(CONFIG)) {
-			if (key === 'countMultiplier' || key === 'cloudMultiplier') { this.C[key] = CONFIG[key]; continue; }
-			const mult = CONFIG.countMultiplier * (cloudKeys.has(key) ? CONFIG.cloudMultiplier : 1);
-			this.C[key] = Math.max(1, Math.round(CONFIG[key] * mult));
+		for (const key of Object.keys(GALAXY_CONFIG)) {
+			if (key === 'countMultiplier' || key === 'cloudMultiplier') { this.C[key] = GALAXY_CONFIG[key]; continue; }
+			const mult = GALAXY_CONFIG.countMultiplier * (cloudKeys.has(key) ? GALAXY_CONFIG.cloudMultiplier : 1);
+			this.C[key] = Math.max(1, Math.round(GALAXY_CONFIG[key] * mult));
 		}
 
 		// round soft dot, drawn once and reused
