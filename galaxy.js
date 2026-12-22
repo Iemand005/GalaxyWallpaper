@@ -74,6 +74,7 @@ class Galaxy extends Graphics2D {
 			[this.armBlue, this.dot('62,110,186')],
 			[this.rimBlue, this.dot('34,70,138')]
 		]);
+		this.auraTintDots = {};
 
 		this.stars = [];
 		// soft gas clouds transitioning naturally from warm gold -> lavender -> blue
@@ -84,6 +85,7 @@ class Galaxy extends Graphics2D {
 			const coreDim = r < .22 ? .58 : 1;
 			const s = this.star(r, this.solid.get(sprite), 58 + Math.random() * 100, .09 * fade * coreDim);
 			s.dust = true;
+			s.auraTint = sprite === this.armViolet;
 			s.ox *= 2; s.oy *= 2; this.stars.push(s);
 		}
 		this.addDust();
@@ -114,17 +116,19 @@ class Galaxy extends Graphics2D {
 		}
 		// puffy clouds that break up the outer edge
 		for (let i = 0; i < this.C.puffyClouds; i++) {
-			const s = this.star(.62 + Math.random() * .4, this.solid.get(i % 5 === 0 ? this.armViolet : i % 2 ? this.armBlue : this.rimBlue), 30 + Math.random() * 75, .11);
-			s.ox *= 4; s.oy *= 4; s.speed = 0; s.dust = true; this.stars.push(s);
+			const tintSprite = i % 5 === 0 ? this.armViolet : i % 2 ? this.armBlue : this.rimBlue;
+			const s = this.star(.62 + Math.random() * .4, this.solid.get(tintSprite), 30 + Math.random() * 75, .11);
+			s.ox *= 4; s.oy *= 4; s.speed = 0; s.dust = true; s.auraTint = tintSprite === this.armViolet; this.stars.push(s);
 		}
 		// irregular splodges of cloud and star dust
 		for (let n = 0; n < this.C.splodges; n++) {
 			const r = .4 + Math.random() * .55, t = Math.random() * Math.PI * 2, ox = this.gauss() * .12, oy = this.gauss() * .12;
-			const colour = this.solid.get([this.armViolet, this.armBlue, this.rimBlue][n % 3]), spread = .03 + Math.random() * .07;
+			const tintSprite = [this.armViolet, this.armBlue, this.rimBlue][n % 3];
+			const colour = this.solid.get(tintSprite), spread = .03 + Math.random() * .07;
 			for (let i = 0; i < this.C.splodgeDots; i++) {
 				const cloud = i < 25;
 				const s = this.star(r, cloud ? colour : n % 2 ? this.starBlue : this.starWarm, cloud ? 16 + Math.random() * 46 : 1.2 + Math.random() * 3, cloud ? .12 : .3);
-				s.t = t; s.speed = 0; s.dust = cloud; s.ox = ox + this.gauss() * spread * 2; s.oy = oy + this.gauss() * spread; this.stars.push(s);
+				s.t = t; s.speed = 0; s.dust = cloud; s.auraTint = cloud && tintSprite === this.armViolet; s.ox = ox + this.gauss() * spread * 2; s.oy = oy + this.gauss() * spread; this.stars.push(s);
 			}
 		}
 		// denser outer arms with a light blue glow
@@ -184,6 +188,8 @@ class Galaxy extends Graphics2D {
 			v.addColorStop(0, 'rgba(0,1,6,0)'); v.addColorStop(.5, 'rgba(0,1,6,.3)'); v.addColorStop(1, 'rgba(0,1,6,.7)');
 			g.fillStyle = v; g.fillRect(0, 0, 256, 256);
 		}
+
+		this.updateArmColors();
 
 		/** @type {any} */ let resizeTimer = null;
 		window.addEventListener('resize', () => {
