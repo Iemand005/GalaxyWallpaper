@@ -637,8 +637,9 @@ class Galaxy extends Graphics2D {
 		this.still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 		this.W = 0; this.H = 0; this.R = 0; this.mx = 0; this.my = 0; this.px = 0; this.py = 0; this.lastTrailX = null; this.lastTrailY = null;
 		this.last = 0;
-		this.audioData = null;
-				this.audioSmooth = 0;
+				this.audioData = null;
+		this.auraColor = null;
+		this.audioSmooth = 0;
 		this.audioBass = 0;
 		this.audioHigh = 0;
 
@@ -1084,6 +1085,23 @@ class Galaxy extends Graphics2D {
 		this.ctx.translate(cx, cy); this.ctx.rotate(-.22); this.ctx.scale(discScale, discScale * (1 + this.py * .06));
 		this.ctx.rotate(.22); this.ctx.translate(-this.W / 2, -this.H / 2);
 		this.ctx.drawImage(this.disc, 0, 0);
+		this.ctx.restore();
+		// magenta (or music-driven) middle ring
+		{
+			const col = this.auraColor || { r: 196, g: 98, b: 158 };
+			this.ctx.save();
+			this.ctx.translate(cx, cy); this.ctx.rotate(-.22); this.ctx.scale(discScale, discScale * (1 + this.py * .06));
+			this.ctx.rotate(.22); this.ctx.translate(-this.W / 2, -this.H / 2);
+			this.ctx.globalCompositeOperation = 'lighter';
+			this.ctx.globalAlpha = 0.25 + (this.audioSmooth * 0.25);
+			const mg = this.ctx.createRadialGradient(this.W / 2, this.H / 2, this.R * 0.35, this.W / 2, this.H / 2, this.R * 0.62);
+			mg.addColorStop(0, 'rgba(' + col.r + ',' + col.g + ',' + col.b + ',0)');
+			mg.addColorStop(0.5, 'rgba(' + col.r + ',' + col.g + ',' + col.b + ',0.6)');
+			mg.addColorStop(1, 'rgba(' + col.r + ',' + col.g + ',' + col.b + ',0)');
+			this.ctx.fillStyle = mg;
+			this.ctx.fillRect(0, 0, this.W, this.H);
+			this.ctx.restore();
+		}
 		{
 			const cx = this.W / 2, cy = this.H / 2;
 			this.ctx.globalCompositeOperation = 'lighter';
@@ -1124,11 +1142,11 @@ try {
 			try {
 				if (typeof os.registerAudioVisualizer === 'function') {
 					os.registerAudioVisualizer(function (data) {
-						if (galaxy) galaxy.audioData = data;
+						if (galaxy) { galaxy.audioData = data; if (data && data.color) galaxy.auraColor = data.color; }
 					});
 				} else if (typeof os.onAudioVisualizerData === 'function') {
 					os.onAudioVisualizerData(function (data) {
-						if (galaxy) galaxy.audioData = data;
+						if (galaxy) { galaxy.audioData = data; if (data && data.color) galaxy.auraColor = data.color; }
 					});
 				}
 			} catch (ex) {

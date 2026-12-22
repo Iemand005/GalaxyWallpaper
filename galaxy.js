@@ -484,6 +484,23 @@ class Galaxy extends Graphics2D {
 		this.ctx.translate(cx, cy); this.ctx.rotate(-.22); this.ctx.scale(discScale, discScale * (1 + this.py * .06));
 		this.ctx.rotate(.22); this.ctx.translate(-this.W / 2, -this.H / 2);
 		this.ctx.drawImage(this.disc, 0, 0);
+		this.ctx.restore();
+		// magenta (or music-driven) middle ring
+		{
+			const col = this.auraColor || { r: 196, g: 98, b: 158 };
+			this.ctx.save();
+			this.ctx.translate(cx, cy); this.ctx.rotate(-.22); this.ctx.scale(discScale, discScale * (1 + this.py * .06));
+			this.ctx.rotate(.22); this.ctx.translate(-this.W / 2, -this.H / 2);
+			this.ctx.globalCompositeOperation = 'lighter';
+			this.ctx.globalAlpha = 0.25 + (this.audioSmooth * 0.25);
+			const mg = this.ctx.createRadialGradient(this.W / 2, this.H / 2, this.R * 0.35, this.W / 2, this.H / 2, this.R * 0.62);
+			mg.addColorStop(0, 'rgba(' + col.r + ',' + col.g + ',' + col.b + ',0)');
+			mg.addColorStop(0.5, 'rgba(' + col.r + ',' + col.g + ',' + col.b + ',0.6)');
+			mg.addColorStop(1, 'rgba(' + col.r + ',' + col.g + ',' + col.b + ',0)');
+			this.ctx.fillStyle = mg;
+			this.ctx.fillRect(0, 0, this.W, this.H);
+			this.ctx.restore();
+		}
 		{
 			const cx = this.W / 2, cy = this.H / 2;
 			this.ctx.globalCompositeOperation = 'lighter';
