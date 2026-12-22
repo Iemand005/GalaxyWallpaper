@@ -329,10 +329,11 @@ class Galaxy extends Graphics2D {
 			const rnd = (this.sparkleRand && this.sparkleRand[s.spark]) || 0;
 			const dice = (Math.sin(s.a * 4242.4 + s.b * 9876.5 + s.z * 13.7) + 1) / 2;
 			const starLit = Math.max(0, Math.min(1, (this.audioHigh * 3.0) - dice * 0.5));
-			const r = s.r * (.75 + s.z * .6) * (1 + starLit * 1.6);
-			const twinkle = .5 + .5 * Math.sin(time * (1.2 + rnd * 2.8) + rnd * Math.PI * 2);
-			if (s.r > 1.4) { this.ctx.globalAlpha = Math.min(1, .35 + starLit * (0.8 + 0.2 * twinkle)); this.ctx.drawImage(this.starWhite, sx - r * 5, sy - r * 5, r * 10, r * 10); }
-			this.ctx.globalAlpha = Math.min(1, .35 + s.z * .35 + starLit * (0.75 + 0.25 * twinkle));
+			const twinkle = .5 + .5 * Math.sin(time * (1.6 + rnd * 3.8) + rnd * Math.PI * 2);
+			const pulse = 0.55 + twinkle * 0.9;
+			const r = s.r * (.75 + s.z * .6) * (1 + starLit * 1.6) * pulse;
+			if (s.r > 1.4) { this.ctx.globalAlpha = Math.min(1, .2 + starLit * (0.7 + 0.3 * twinkle) + twinkle * 0.45); this.ctx.drawImage(this.starWhite, sx - r * 5, sy - r * 5, r * 10, r * 10); }
+			this.ctx.globalAlpha = Math.min(1, .15 + s.z * .25 + twinkle * 0.65 + starLit * (0.5 + 0.5 * twinkle));
 			this.ctx.fillStyle = '#fff';
 			this.ctx.fillRect(sx - r, sy - r, r * 1.8, r * 1.8);
 		}
@@ -483,8 +484,17 @@ class Galaxy extends Graphics2D {
 	}
 
 	draw(ms) {
+		try {
+			this._drawFrame(ms);
+		} catch (ex) {
+			console.error('Galaxy wallpaper draw failed:', ex);
+			if (!this.still) requestAnimationFrame((m) => this.draw(m));
+		}
+	}
+
+	_drawFrame(ms) {
 		// Smooth the audio level even on skipped frames so motion stays gentle.
-				var audioTarget = 0;
+		var audioTarget = 0;
 		var bassTarget = 0;
 		var highTarget = 0;
 		if (this.audioData && this.audioData.frequencyBins && this.audioData.frequencyBins.length) {
