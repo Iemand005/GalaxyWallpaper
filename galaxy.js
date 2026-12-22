@@ -183,13 +183,13 @@ class Galaxy extends Graphics2D {
 		window.addEventListener('pointermove', (e) => { this.mx = e.clientX / innerWidth - .5; this.my = e.clientY / innerHeight - .5; });
 		window.addEventListener('click', (e) => {
 			if (!this.W || !this.H) return;
-			this.frontStars.push({ a: e.clientX / this.W, b: e.clientY / this.H, z: 0.95, r: 1 + Math.random() * 4 });
+			this.frontStars.push({ a: e.clientX / this.W, b: e.clientY / this.H, z: 0.5, r: 0.5 + Math.random() * 1.5 });
 		});
 		if (typeof wallpaperAPI !== 'undefined') {
 			wallpaperAPI.on('mousemove', (p) => { this.mx = p.x / innerWidth - .5; this.my = p.y / innerHeight - .5; });
 			wallpaperAPI.on('click', (p) => {
 				if (!this.W || !this.H) return;
-				this.frontStars.push({ a: p.x / this.W, b: p.y / this.H, z: 0.95, r: 1 + Math.random() * 4 });
+				this.frontStars.push({ a: p.x / this.W, b: p.y / this.H, z: 0.5, r: 0.5 + Math.random() * 1.5 });
 			});
 		}
 
