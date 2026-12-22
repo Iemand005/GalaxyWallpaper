@@ -38,7 +38,7 @@ class Galaxy extends Graphics2D {
 		this.last = 0;
 				this.audioData = null;
 		this.auraColor = null;
-		this.armColorMix = 0.65;
+		this.armColorMix = 0.45;
 		this.audioSmooth = 0;
 		this.audioBass = 0;
 		this.audioHigh = 0;
@@ -74,7 +74,6 @@ class Galaxy extends Graphics2D {
 			[this.armBlue, this.dot('62,110,186')],
 			[this.rimBlue, this.dot('34,70,138')]
 		]);
-		this.auraTintDots = {};
 
 		this.stars = [];
 		// soft gas clouds transitioning naturally from warm gold -> lavender -> blue
