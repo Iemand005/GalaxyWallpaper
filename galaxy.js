@@ -2,8 +2,8 @@
 // Master multipliers: countMultiplier scales every count; cloudMultiplier scales cloud counts on top.
 /** @type {any} */
 const CONFIG = {
-	countMultiplier: 2,
-	cloudMultiplier: 2,
+	countMultiplier: 1.3,
+	cloudMultiplier: 1.5,
 	dust: 1900,
 	gasClouds: 2700,
 	discStars: 16000,
