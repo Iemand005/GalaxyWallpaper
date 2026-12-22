@@ -5,8 +5,6 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<title>Galaxy wallpaper</title>
-	<meta name="claude:search"
-		content="An animated spiral galaxy wallpaper drawn with the density wave idea. Stars orbit on tilted ellipses with a natural yellow-cream core, dusty lavender-pink inner arms, and cool blue outer arms against deep blue space. Click or tap to go fullscreen.">
 	<style>
 		html,
 		body {
@@ -27,7 +25,7 @@
 	</head>
 
 <body>
-	<canvas id="galaxy-canvas" aria-label="Rotating spiral galaxy. Click for fullscreen."></canvas>
+	<canvas aria-label="Rotating spiral galaxy."></canvas>
 <script>
 // iFrame <-> mainFrame LVMessenger
 // Lasse Lauwerys (c) 2026
@@ -623,7 +621,7 @@ const CONFIG = {
 
 class Galaxy extends Graphics2D {
 	constructor() {
-		super(document.getElementById('galaxy-canvas'));
+		super(/** @type {any} */ (document.querySelector('canvas')));
 		this.c = this.canvas;
 		this.main = this.ctx;
 		this.ctx = this.main;
