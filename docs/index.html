@@ -909,10 +909,10 @@ class Galaxy extends Graphics2D {
 			const k = .003 + s.z * s.z * .045; // nearer stars shift further
 			const sx = this.wrap(s.a * this.W - this.px * this.W * k, this.W), sy = this.wrap(s.b * this.H - this.py * this.H * k, this.H);
 			const dice = (Math.sin(s.a * 4242.4 + s.b * 9876.5 + s.z * 13.7) + 1) / 2;
-			const starLit = Math.max(0, Math.min(1, (this.audioHigh * 2.2) - dice));
-			const r = s.r * (.75 + s.z * .6) * (1 + starLit * 3.0);
+			const starLit = Math.max(0, Math.min(1, (this.audioHigh * 3.0) - dice * 0.5));
+			const r = s.r * (.75 + s.z * .6) * (1 + starLit * 1.6);
 			const twinkle = .5 + .5 * Math.sin(time * 3.6 + s.a * 97 + s.b * 53);
-			if (s.r > 1.4) { this.ctx.globalAlpha = Math.min(1, .35 + starLit * (0.8 + 0.2 * twinkle)); this.ctx.drawImage(this.starWhite, sx - r * 7, sy - r * 7, r * 14, r * 14); }
+			if (s.r > 1.4) { this.ctx.globalAlpha = Math.min(1, .35 + starLit * (0.8 + 0.2 * twinkle)); this.ctx.drawImage(this.starWhite, sx - r * 5, sy - r * 5, r * 10, r * 10); }
 			this.ctx.globalAlpha = Math.min(1, .35 + s.z * .35 + starLit * (0.75 + 0.25 * twinkle));
 			this.ctx.fillStyle = '#fff';
 			this.ctx.fillRect(sx - r, sy - r, r * 1.8, r * 1.8);
@@ -1028,7 +1028,7 @@ class Galaxy extends Graphics2D {
 			var highCount = Math.max(1, bins.length - highStart);
 			var hsum = 0;
 			for (var hi = highStart; hi < bins.length; hi++) hsum += bins[hi];
-			highTarget = Math.min(1, ((hsum / highCount) / 255) * 2.6);
+			highTarget = Math.min(1, ((hsum / highCount) / 255) * 3.5);
 		}
 				this.audioSmooth += (audioTarget - this.audioSmooth) * 0.18;
 		this.audioBass += (bassTarget - this.audioBass) * 0.22;
@@ -1066,8 +1066,8 @@ class Galaxy extends Graphics2D {
 		// larger twinkling stars with a soft, natural halo
 				this.bright.forEach(([a, b, m], i) => {
 			const dice = (Math.sin(a * 12345.67 + b * 8910.11 + m * 42) + 1) / 2;
-			const starLit = Math.max(0, Math.min(1, (this.audioBass * 2.0) - dice));
-			const sizeBoost = 1 + starLit * 2.4;
+			const starLit = Math.max(0, Math.min(1, (this.audioBass * 2.0) - dice * 0.6));
+			const sizeBoost = 1 + starLit * 1.2;
 			const size = (8 + m * m * 20) * Math.max(u, .6) * sizeBoost;
 			this.ctx.globalAlpha = Math.min(1, .6 + .15 * Math.sin(time * (.3 + m * .5) + i) + starLit * 0.8);
 			const sx = this.wrap(a * this.W - this.px * this.W * (.012 + m * .02), this.W), sy = this.wrap(b * this.H - this.py * this.H * (.012 + m * .02), this.H);
