@@ -507,12 +507,10 @@ try {
 			try {
 				if (typeof os.registerAudioVisualizer === 'function') {
 					os.registerAudioVisualizer(function (data) {
-						console.log('GalaxyWallpaper received audio data', data && data.binCount);
 						if (galaxy) galaxy.audioData = data;
 					});
 				} else if (typeof os.onAudioVisualizerData === 'function') {
 					os.onAudioVisualizerData(function (data) {
-						console.log('GalaxyWallpaper received audio data', data && data.binCount);
 						if (galaxy) galaxy.audioData = data;
 					});
 				}
