@@ -27,7 +27,7 @@
 	</head>
 
 <body>
-	<canvas aria-label="Rotating spiral galaxy. Click for fullscreen."></canvas>
+	<canvas id="galaxy-canvas" aria-label="Rotating spiral galaxy. Click for fullscreen."></canvas>
 <script>
 // iFrame <-> mainFrame LVMessenger
 // Lasse Lauwerys (c) 2026
@@ -623,7 +623,7 @@ const CONFIG = {
 
 class Galaxy extends Graphics2D {
 	constructor() {
-		super(/** @type {any} */ (document.querySelector('canvas')));
+		super(document.getElementById('galaxy-canvas'));
 		this.c = this.canvas;
 		this.main = this.ctx;
 		this.ctx = this.main;
