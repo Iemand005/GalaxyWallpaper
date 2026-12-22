@@ -198,27 +198,6 @@ class Galaxy extends Graphics2D {
 
 		this.updateArmColors();
 
-		this.brightSparkBase = this.bright.map((s) => this.sparkleRand[s.spark] || 0);
-		this.sharpSparkBase = this.sharp.map((s) => this.sparkleRand[s.spark] || 0);
-
-	/** Rolls one random sparkle value per step, spread evenly over a cycle to avoid deterministic bursts. */
-	updateSparkle(ms) {
-		if (!this.sparkleRand || !this.sparkleRand.length) return;
-		if (!this.sparkleRandLast) this.sparkleRandLast = ms || 0;
-		const step = (this.sparkleCycleMs || 2400) / this.sparkleRand.length;
-		// ease current values toward their targets for smooth, non-deterministic twinkle
-		for (let i = 0; i < this.sparkleRand.length; i++) {
-			const v = this.sparkleRand[i];
-			const t = this.sparkleRandTarget ? this.sparkleRandTarget[i] : v;
-			this.sparkleRand[i] = v + (t - v) * 0.03;
-		}
-		while (ms - this.sparkleRandLast >= step) {
-			if (this.sparkleRandTarget) this.sparkleRandTarget[this.sparkleRandIndex] = Math.random();
-			this.sparkleRandIndex = (this.sparkleRandIndex + 1) % this.sparkleRand.length;
-			this.sparkleRandLast += step;
-		}
-	}
-
 		/** @type {any} */ let resizeTimer = null;
 		window.addEventListener('resize', () => {
 			if (resizeTimer) clearTimeout(resizeTimer);
@@ -485,6 +464,24 @@ class Galaxy extends Graphics2D {
 		return dpr;
 	}
 
+	/** Rolls one random sparkle value per step, spread evenly over a cycle to avoid deterministic bursts. */
+	updateSparkle(ms) {
+		if (!this.sparkleRand || !this.sparkleRand.length) return;
+		if (!this.sparkleRandLast) this.sparkleRandLast = ms || 0;
+		const step = (this.sparkleCycleMs || 2400) / this.sparkleRand.length;
+		// ease current values toward their targets for smooth, non-deterministic twinkle
+		for (let i = 0; i < this.sparkleRand.length; i++) {
+			const v = this.sparkleRand[i];
+			const t = this.sparkleRandTarget ? this.sparkleRandTarget[i] : v;
+			this.sparkleRand[i] = v + (t - v) * 0.03;
+		}
+		while (ms - this.sparkleRandLast >= step) {
+			if (this.sparkleRandTarget) this.sparkleRandTarget[this.sparkleRandIndex] = Math.random();
+			this.sparkleRandIndex = (this.sparkleRandIndex + 1) % this.sparkleRand.length;
+			this.sparkleRandLast += step;
+		}
+	}
+
 	draw(ms) {
 		// Smooth the audio level even on skipped frames so motion stays gentle.
 				var audioTarget = 0;
@@ -614,7 +611,6 @@ class Galaxy extends Graphics2D {
 			this.glints.forEach((s, i) => this.place(s, time, cx, cy, u, tilt, ca, sa, Math.min(1, s.alpha * (.65 + .35 * Math.sin(time * (.8 + i % 5 * .25) + i) + audioBoost * 0.9 + bassBoost * 0.5))));
 
 		}
-		this.ctx.restore();
 		this.drawOrbiters(true, time, cx, cy, u);
 		this.specks(this.frontStars, audioBoost, time);
 		this.ctx.globalCompositeOperation = 'source-over'; this.ctx.globalAlpha = 1;
