@@ -76,6 +76,7 @@ class Galaxy extends Graphics2D {
 		]);
 
 		this.sparkleRand = Array.from({ length: 100 }, () => Math.random());
+		this.sparkleRandTarget = this.sparkleRand.slice();
 		this.sparkleRandIndex = 0;
 		this.sparkleRandLast = 0;
 		this.sparkleCycleMs = 2400;
@@ -205,8 +206,14 @@ class Galaxy extends Graphics2D {
 		if (!this.sparkleRand || !this.sparkleRand.length) return;
 		if (!this.sparkleRandLast) this.sparkleRandLast = ms || 0;
 		const step = (this.sparkleCycleMs || 2400) / this.sparkleRand.length;
+		// ease current values toward their targets for smooth, non-deterministic twinkle
+		for (let i = 0; i < this.sparkleRand.length; i++) {
+			const v = this.sparkleRand[i];
+			const t = this.sparkleRandTarget ? this.sparkleRandTarget[i] : v;
+			this.sparkleRand[i] = v + (t - v) * 0.03;
+		}
 		while (ms - this.sparkleRandLast >= step) {
-			this.sparkleRand[this.sparkleRandIndex] = Math.random();
+			if (this.sparkleRandTarget) this.sparkleRandTarget[this.sparkleRandIndex] = Math.random();
 			this.sparkleRandIndex = (this.sparkleRandIndex + 1) % this.sparkleRand.length;
 			this.sparkleRandLast += step;
 		}
@@ -340,10 +347,11 @@ class Galaxy extends Graphics2D {
 		for (const s of list) {
 			const k = .003 + s.z * s.z * .045; // nearer stars shift further
 			const sx = this.wrap(s.a * this.W - this.px * this.W * k, this.W), sy = this.wrap(s.b * this.H - this.py * this.H * k, this.H);
+			const rnd = (this.sparkleRand && this.sparkleRand[s.spark]) || 0;
 			const dice = (Math.sin(s.a * 4242.4 + s.b * 9876.5 + s.z * 13.7) + 1) / 2;
 			const starLit = Math.max(0, Math.min(1, (this.audioHigh * 3.0) - dice * 0.5));
 			const r = s.r * (.75 + s.z * .6) * (1 + starLit * 1.6);
-			const twinkle = .5 + .5 * Math.sin(time * 3.6 + s.a * 97 + s.b * 53);
+			const twinkle = .5 + .5 * Math.sin(time * (1.2 + rnd * 2.8) + rnd * Math.PI * 2);
 			if (s.r > 1.4) { this.ctx.globalAlpha = Math.min(1, .35 + starLit * (0.8 + 0.2 * twinkle)); this.ctx.drawImage(this.starWhite, sx - r * 5, sy - r * 5, r * 10, r * 10); }
 			this.ctx.globalAlpha = Math.min(1, .35 + s.z * .35 + starLit * (0.75 + 0.25 * twinkle));
 			this.ctx.fillStyle = '#fff';
