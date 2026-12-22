@@ -413,6 +413,7 @@ class Galaxy extends Graphics2D {
 	}
 }
 
-/** @type {any} */ (window).Galaxy = Galaxy;
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => new Galaxy());
-else new Galaxy();
+let galaxy;
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => galaxy = new Galaxy());
+else galaxy = new Galaxy();
+// galaxy
